@@ -40,6 +40,7 @@ type Ticker struct {
 	valuationCache        map[string]*models.ValuationMeasures
 	holdersCache          *holdersCache
 	calendarCache         *models.Calendar
+	earningsCache         *models.Earnings
 	newsCache             map[newsCacheKey][]models.NewsArticle
 
 	// newsURL overrides the news GraphQL endpoint (tests only); empty means
@@ -159,6 +160,7 @@ func (t *Ticker) ClearCache() {
 	t.valuationCache = nil
 	t.holdersCache = nil
 	t.calendarCache = nil
+	t.earningsCache = nil
 	t.newsCache = nil
 }
 
