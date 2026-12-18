@@ -831,7 +831,9 @@ for _, article := range news {
 func (t *Ticker) OptionChain(date string) (*models.OptionChain, error)
 ```
 
-OptionChain returns the option chain for a specific expiration date. If date is empty, returns the nearest expiration.
+OptionChain returns the option chain for a specific expiration date \(YYYY\-MM\-DD, UTC\). If date is empty, returns the nearest expiration.
+
+If date is not among the cached expirations and the cache existed before this call \(it may be stale\), the expirations are re\-fetched exactly once. If the expirations were fetched during this call, they are not fetched again. When the date is still missing an error listing the available dates \(ascending\) is returned.
 
 <a name="Ticker.OptionChainAtExpiry"></a>
 ### func \(\*Ticker\) OptionChainAtExpiry
@@ -849,7 +851,7 @@ OptionChainAtExpiry is an alias for OptionChain with a specific date.
 func (t *Ticker) Options() ([]time.Time, error)
 ```
 
-Options returns all available expiration dates for options.
+Options returns all available expiration dates for options, sorted ascending. Times are midnight UTC, so Format\("2006\-01\-02"\) gives the same date as Yahoo regardless of the machine's local time zone.
 
 <a name="Ticker.OptionsJSON"></a>
 ### func \(\*Ticker\) OptionsJSON

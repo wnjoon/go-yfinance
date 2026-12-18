@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"sort"
 	"time"
 
 	"github.com/wnjoon/go-yfinance/internal/endpoints"
@@ -11,28 +12,89 @@ import (
 	"github.com/wnjoon/go-yfinance/pkg/models"
 )
 
-// cachedExpirations stores expiration dates after first fetch
+// optionsCache stores expiration dates after the first fetch. A cache value is
+// immutable once published: refreshes build a new value and swap the pointer
+// under Ticker.mu, so readers never observe a partially updated map.
 type optionsCache struct {
-	expirations map[string]int64 // date string -> unix timestamp
+	expirations map[string]int64 // UTC date string (YYYY-MM-DD) -> unix timestamp
 	strikes     []float64
 }
 
-// Options returns all available expiration dates for options.
+// newOptionsCache builds an optionsCache from a response's expiration dates. Expiration
+// keys are UTC dates, matching how Yahoo encodes them (midnight UTC).
+func newOptionsCache(expirationDates []int64, strikes []float64) *optionsCache {
+	c := &optionsCache{
+		expirations: make(map[string]int64, len(expirationDates)),
+		strikes:     strikes,
+	}
+	for _, ts := range expirationDates {
+		c.expirations[time.Unix(ts, 0).UTC().Format("2006-01-02")] = ts
+	}
+	return c
+}
+
+// sortedTimes returns the cached expirations as UTC times, ascending.
+func (c *optionsCache) sortedTimes() []time.Time {
+	stamps := make([]int64, 0, len(c.expirations))
+	for _, ts := range c.expirations {
+		stamps = append(stamps, ts)
+	}
+	sort.Slice(stamps, func(i, j int) bool { return stamps[i] < stamps[j] })
+	times := make([]time.Time, len(stamps))
+	for i, ts := range stamps {
+		times[i] = time.Unix(ts, 0).UTC()
+	}
+	return times
+}
+
+// sortedDates returns the cached expiration date keys, ascending.
+func (c *optionsCache) sortedDates() []string {
+	dates := make([]string, 0, len(c.expirations))
+	for k := range c.expirations {
+		dates = append(dates, k)
+	}
+	sort.Strings(dates)
+	return dates
+}
+
+func (t *Ticker) loadOptionsCache() *optionsCache {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.optionsCache
+}
+
+// Options returns all available expiration dates for options, sorted ascending.
+// Times are midnight UTC, so Format("2006-01-02") gives the same date as Yahoo
+// regardless of the machine's local time zone.
 func (t *Ticker) Options() ([]time.Time, error) {
-	if t.optionsCache != nil && len(t.optionsCache.expirations) > 0 {
-		return t.getExpirationTimes(), nil
+	if c := t.loadOptionsCache(); c != nil && len(c.expirations) > 0 {
+		return c.sortedTimes(), nil
 	}
 
+	c, err := t.refreshExpirations()
+	if err != nil {
+		return nil, err
+	}
+	return c.sortedTimes(), nil
+}
+
+// refreshExpirations fetches the expirations and replaces the cache wholesale.
+func (t *Ticker) refreshExpirations() (*optionsCache, error) {
 	resp, err := t.fetchOptions("")
 	if err != nil {
 		return nil, err
 	}
-
-	return t.parseExpirations(resp)
+	return t.storeExpirations(resp)
 }
 
-// OptionChain returns the option chain for a specific expiration date.
-// If date is empty, returns the nearest expiration.
+// OptionChain returns the option chain for a specific expiration date
+// (YYYY-MM-DD, UTC). If date is empty, returns the nearest expiration.
+//
+// If date is not among the cached expirations and the cache existed before this
+// call (it may be stale), the expirations are re-fetched exactly once. If the
+// expirations were fetched during this call, they are not fetched again. When
+// the date is still missing an error listing the available dates (ascending) is
+// returned.
 func (t *Ticker) OptionChain(date string) (*models.OptionChain, error) {
 	// If no date specified, fetch default (nearest expiration)
 	if date == "" {
@@ -44,21 +106,26 @@ func (t *Ticker) OptionChain(date string) (*models.OptionChain, error) {
 	}
 
 	// Ensure we have expiration dates cached
-	if t.optionsCache == nil || len(t.optionsCache.expirations) == 0 {
-		_, err := t.Options()
-		if err != nil {
+	c := t.loadOptionsCache()
+	existed := c != nil && len(c.expirations) > 0
+	if !existed {
+		var err error
+		if c, err = t.refreshExpirations(); err != nil {
 			return nil, err
 		}
 	}
 
-	// Look up the unix timestamp for the date
-	timestamp, ok := t.optionsCache.expirations[date]
-	if !ok {
-		available := make([]string, 0, len(t.optionsCache.expirations))
-		for k := range t.optionsCache.expirations {
-			available = append(available, k)
+	timestamp, ok := c.expirations[date]
+	if !ok && existed {
+		// The cache predates this call and may be stale: refetch once.
+		var err error
+		if c, err = t.refreshExpirations(); err != nil {
+			return nil, err
 		}
-		return nil, fmt.Errorf("expiration date %s not found, available: %v", date, available)
+		timestamp, ok = c.expirations[date]
+	}
+	if !ok {
+		return nil, fmt.Errorf("expiration date %s not found, available: %v", date, c.sortedDates())
 	}
 
 	resp, err := t.fetchOptions(fmt.Sprintf("%d", timestamp))
@@ -76,6 +143,9 @@ func (t *Ticker) OptionChainAtExpiry(date time.Time) (*models.OptionChain, error
 
 // fetchOptions fetches options data from Yahoo Finance API.
 func (t *Ticker) fetchOptions(dateParam string) (*models.OptionChainResponse, error) {
+	if t.optionsFetcher != nil {
+		return t.optionsFetcher(dateParam)
+	}
 	apiURL := fmt.Sprintf("%s/%s", endpoints.OptionsURL, t.symbol)
 
 	params := url.Values{}
@@ -109,30 +179,19 @@ func (t *Ticker) fetchOptions(dateParam string) (*models.OptionChainResponse, er
 	return &resp, nil
 }
 
-// parseExpirations extracts and caches expiration dates from the response.
-func (t *Ticker) parseExpirations(resp *models.OptionChainResponse) ([]time.Time, error) {
+// storeExpirations replaces the options cache with one built from resp.
+func (t *Ticker) storeExpirations(resp *models.OptionChainResponse) (*optionsCache, error) {
 	if len(resp.OptionChain.Result) == 0 {
 		return nil, fmt.Errorf("no options data in response")
 	}
 
-	result := resp.OptionChain.Result[0]
+	c := newOptionsCache(resp.OptionChain.Result[0].ExpirationDates, resp.OptionChain.Result[0].Strikes)
 
-	// Initialize cache
-	t.optionsCache = &optionsCache{
-		expirations: make(map[string]int64),
-		strikes:     result.Strikes,
-	}
+	t.mu.Lock()
+	t.optionsCache = c
+	t.mu.Unlock()
 
-	// Parse expiration dates
-	times := make([]time.Time, 0, len(result.ExpirationDates))
-	for _, ts := range result.ExpirationDates {
-		expTime := time.Unix(ts, 0)
-		dateStr := expTime.Format("2006-01-02")
-		t.optionsCache.expirations[dateStr] = ts
-		times = append(times, expTime)
-	}
-
-	return times, nil
+	return c, nil
 }
 
 // parseOptionChain parses the option chain from the API response.
@@ -144,17 +203,11 @@ func (t *Ticker) parseOptionChain(resp *models.OptionChainResponse) (*models.Opt
 	result := resp.OptionChain.Result[0]
 
 	// Cache expirations if not already cached
+	t.mu.Lock()
 	if t.optionsCache == nil {
-		t.optionsCache = &optionsCache{
-			expirations: make(map[string]int64),
-			strikes:     result.Strikes,
-		}
-		for _, ts := range result.ExpirationDates {
-			expTime := time.Unix(ts, 0)
-			dateStr := expTime.Format("2006-01-02")
-			t.optionsCache.expirations[dateStr] = ts
-		}
+		t.optionsCache = newOptionsCache(result.ExpirationDates, result.Strikes)
 	}
+	t.mu.Unlock()
 
 	if len(result.Options) == 0 {
 		return &models.OptionChain{
@@ -170,40 +223,27 @@ func (t *Ticker) parseOptionChain(resp *models.OptionChainResponse) (*models.Opt
 		Calls:      opt.Calls,
 		Puts:       opt.Puts,
 		Underlying: &result.Quote,
-		Expiration: time.Unix(opt.ExpirationDate, 0),
+		Expiration: time.Unix(opt.ExpirationDate, 0).UTC(),
 	}, nil
-}
-
-// getExpirationTimes returns cached expiration dates as time.Time slice.
-func (t *Ticker) getExpirationTimes() []time.Time {
-	if t.optionsCache == nil {
-		return nil
-	}
-
-	times := make([]time.Time, 0, len(t.optionsCache.expirations))
-	for _, ts := range t.optionsCache.expirations {
-		times = append(times, time.Unix(ts, 0))
-	}
-	return times
 }
 
 // Strikes returns available strike prices for options.
 func (t *Ticker) Strikes() ([]float64, error) {
-	if t.optionsCache != nil && len(t.optionsCache.strikes) > 0 {
-		return t.optionsCache.strikes, nil
+	if c := t.loadOptionsCache(); c != nil && len(c.strikes) > 0 {
+		return c.strikes, nil
 	}
 
 	// Fetch options to populate cache
-	_, err := t.Options()
-	if err != nil {
+	if _, err := t.Options(); err != nil {
 		return nil, err
 	}
 
-	if t.optionsCache == nil {
+	c := t.loadOptionsCache()
+	if c == nil {
 		return nil, fmt.Errorf("no strikes data available")
 	}
 
-	return t.optionsCache.strikes, nil
+	return c.strikes, nil
 }
 
 // OptionsJSON returns raw JSON response for debugging.
