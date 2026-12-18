@@ -241,7 +241,7 @@ func (t *Ticker) Calendar() (*models.Calendar, error)
 
 Calendar returns upcoming calendar events for the ticker.
 
-This includes dividend dates, earnings dates, and earnings estimates.
+This includes dividend dates, earnings dates, and earnings estimates. All returned dates are in UTC, matching how Yahoo encodes them, so Format\("2006\-01\-02"\) yields the same calendar day regardless of the machine's local time zone.
 
 Example:
 

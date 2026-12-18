@@ -999,7 +999,7 @@ type Bar struct {
 
 Calendar represents upcoming calendar events for a ticker.
 
-This includes dividend dates, earnings dates, and earnings estimates.
+This includes dividend dates, earnings dates, and earnings estimates. All dates are in UTC.
 
 Example:
 
@@ -1045,6 +1045,10 @@ type Calendar struct {
 
     // RevenueAverage is the average revenue estimate.
     RevenueAverage *float64 `json:"revenueAverage,omitempty"`
+
+    // IsEarningsDateEstimate reports whether EarningsDate is an estimate rather
+    // than a confirmed date. It is nil when Yahoo does not provide the flag.
+    IsEarningsDateEstimate *bool `json:"isEarningsDateEstimate,omitempty"`
 }
 ```
 
@@ -2525,6 +2529,9 @@ type InsiderHolder struct {
 
     // PositionDirectDate is when direct position was last reported.
     PositionDirectDate *time.Time `json:"positionDirectDate,omitempty"`
+
+    // PositionIndirectDate is when indirect position was last reported (UTC).
+    PositionIndirectDate *time.Time `json:"positionIndirectDate,omitempty"`
 
     // SharesOwnedDirectly is the number of shares owned directly.
     SharesOwnedDirectly int64 `json:"sharesOwnedDirectly"`

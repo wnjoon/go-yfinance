@@ -106,6 +106,9 @@ type InsiderHolder struct {
 	// PositionDirectDate is when direct position was last reported.
 	PositionDirectDate *time.Time `json:"positionDirectDate,omitempty"`
 
+	// PositionIndirectDate is when indirect position was last reported (UTC).
+	PositionIndirectDate *time.Time `json:"positionIndirectDate,omitempty"`
+
 	// SharesOwnedDirectly is the number of shares owned directly.
 	SharesOwnedDirectly int64 `json:"sharesOwnedDirectly"`
 

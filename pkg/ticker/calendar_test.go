@@ -279,3 +279,77 @@ func ptrTime(v time.Time) *time.Time {
 // 	}
 // 	return *p
 // }
+
+func withLocalTZ(t *testing.T, name string) {
+	t.Helper()
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		t.Skipf("tz %s unavailable: %v", name, err)
+	}
+	old := time.Local
+	time.Local = loc
+	t.Cleanup(func() { time.Local = old })
+}
+
+func TestParseCalendarUTCDatesAndEstimateFlag(t *testing.T) {
+	// 2025-02-20 00:00 UTC (dividend), 2025-05-01 21:00 UTC (earnings).
+	payload := map[string]interface{}{
+		"calendarEvents": map[string]interface{}{
+			"dividendDate":   map[string]interface{}{"raw": float64(1740009600)},
+			"exDividendDate": float64(1739491200), // 2025-02-14 00:00 UTC
+			"earnings": map[string]interface{}{
+				"earningsDate": []interface{}{
+					map[string]interface{}{"raw": float64(1746133200)},
+					float64(1746219600),
+				},
+				"isEarningsDateEstimate": true,
+			},
+		},
+	}
+	for _, tz := range []string{"America/Los_Angeles", "Asia/Seoul", "UTC"} {
+		t.Run(tz, func(t *testing.T) {
+			withLocalTZ(t, tz)
+			cal, err := (&Ticker{}).parseCalendar(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := cal.DividendDate.Format("2006-01-02"); got != "2025-02-20" {
+				t.Errorf("DividendDate = %s", got)
+			}
+			if got := cal.ExDividendDate.Format("2006-01-02"); got != "2025-02-14" {
+				t.Errorf("ExDividendDate = %s", got)
+			}
+			if len(cal.EarningsDate) != 2 ||
+				cal.EarningsDate[0].Format("2006-01-02") != "2025-05-01" ||
+				cal.EarningsDate[1].Format("2006-01-02") != "2025-05-02" {
+				t.Errorf("EarningsDate = %v", cal.EarningsDate)
+			}
+			for _, d := range []time.Time{*cal.DividendDate, *cal.ExDividendDate, cal.EarningsDate[0]} {
+				if d.Location() != time.UTC {
+					t.Errorf("location = %v, want UTC", d.Location())
+				}
+			}
+			if cal.IsEarningsDateEstimate == nil || !*cal.IsEarningsDateEstimate {
+				t.Errorf("IsEarningsDateEstimate = %v, want true", cal.IsEarningsDateEstimate)
+			}
+		})
+	}
+}
+
+func TestParseCalendarEstimateFlagAbsentAndFalse(t *testing.T) {
+	cal, err := (&Ticker{}).parseCalendar(map[string]interface{}{
+		"calendarEvents": map[string]interface{}{"earnings": map[string]interface{}{}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cal.IsEarningsDateEstimate != nil {
+		t.Errorf("expected nil, got %v", *cal.IsEarningsDateEstimate)
+	}
+	cal, _ = (&Ticker{}).parseCalendar(map[string]interface{}{
+		"calendarEvents": map[string]interface{}{"earnings": map[string]interface{}{"isEarningsDateEstimate": false}},
+	})
+	if cal.IsEarningsDateEstimate == nil || *cal.IsEarningsDateEstimate {
+		t.Errorf("expected pointer to false, got %v", cal.IsEarningsDateEstimate)
+	}
+}
