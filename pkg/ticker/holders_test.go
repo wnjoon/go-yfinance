@@ -333,3 +333,61 @@ func TestHoldersCacheResultsAreIndependent(t *testing.T) {
 // 		t.Logf("  Net: %d shares", purchases.Net.Shares)
 // 	}
 // }
+
+func TestParseInsiderHoldersPositionIndirectDateUTC(t *testing.T) {
+	payload := map[string]interface{}{
+		"holders": []interface{}{
+			map[string]interface{}{
+				"name":                 "Jane Doe",
+				"latestTransDate":      map[string]interface{}{"raw": float64(1740009600)}, // 2025-02-20 UTC
+				"positionDirectDate":   map[string]interface{}{"raw": float64(1740009600)},
+				"positionIndirectDate": map[string]interface{}{"raw": float64(1739491200)}, // 2025-02-14 UTC
+			},
+			map[string]interface{}{"name": "No Dates"},
+		},
+	}
+	for _, tz := range []string{"America/Los_Angeles", "Asia/Seoul", "UTC"} {
+		t.Run(tz, func(t *testing.T) {
+			withLocalTZ(t, tz)
+			got := (&Ticker{}).parseInsiderHolders(payload)
+			if len(got) != 2 {
+				t.Fatalf("len = %d", len(got))
+			}
+			h := got[0]
+			if h.PositionIndirectDate == nil || h.PositionIndirectDate.Format("2006-01-02") != "2025-02-14" {
+				t.Errorf("PositionIndirectDate = %v", h.PositionIndirectDate)
+			}
+			if h.LatestTransDate.Format("2006-01-02") != "2025-02-20" || h.PositionDirectDate.Format("2006-01-02") != "2025-02-20" {
+				t.Errorf("dates = %v %v", h.LatestTransDate, h.PositionDirectDate)
+			}
+			if got[1].PositionIndirectDate != nil {
+				t.Error("expected nil PositionIndirectDate when absent")
+			}
+			cp := cloneInsiderHolders(got)
+			*cp[0].PositionIndirectDate = cp[0].PositionIndirectDate.AddDate(1, 0, 0)
+			if got[0].PositionIndirectDate.Format("2006-01-02") != "2025-02-14" {
+				t.Error("clone shares PositionIndirectDate pointer")
+			}
+		})
+	}
+}
+
+func TestParseHolderAndTransactionDatesUTC(t *testing.T) {
+	for _, tz := range []string{"America/Los_Angeles", "Asia/Seoul", "UTC"} {
+		t.Run(tz, func(t *testing.T) {
+			withLocalTZ(t, tz)
+			hs := (&Ticker{}).parseOwnershipList(map[string]interface{}{
+				"ownershipList": []interface{}{map[string]interface{}{"reportDate": map[string]interface{}{"raw": float64(1740009600)}}},
+			})
+			if len(hs) != 1 || hs[0].DateReported.Format("2006-01-02") != "2025-02-20" {
+				t.Errorf("holders = %v", hs)
+			}
+			txs := (&Ticker{}).parseInsiderTransactions(map[string]interface{}{
+				"transactions": []interface{}{map[string]interface{}{"startDate": map[string]interface{}{"raw": float64(1740009600)}}},
+			})
+			if len(txs) != 1 || txs[0].StartDate.Format("2006-01-02") != "2025-02-20" {
+				t.Errorf("txs = %v", txs)
+			}
+		})
+	}
+}

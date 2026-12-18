@@ -10,6 +10,9 @@ import (
 // Calendar returns upcoming calendar events for the ticker.
 //
 // This includes dividend dates, earnings dates, and earnings estimates.
+// All returned dates are in UTC, matching how Yahoo encodes them, so
+// Format("2006-01-02") yields the same calendar day regardless of the machine's
+// local time zone.
 //
 // Example:
 //
@@ -59,12 +62,12 @@ func (t *Ticker) parseCalendar(data map[string]interface{}) (*models.Calendar, e
 
 	// Parse dividend dates
 	if dividendDate := getNestedFloat(events, "dividendDate"); dividendDate > 0 {
-		t := time.Unix(int64(dividendDate), 0)
+		t := time.Unix(int64(dividendDate), 0).UTC()
 		calendar.DividendDate = &t
 	}
 
 	if exDividendDate := getNestedFloat(events, "exDividendDate"); exDividendDate > 0 {
-		t := time.Unix(int64(exDividendDate), 0)
+		t := time.Unix(int64(exDividendDate), 0).UTC()
 		calendar.ExDividendDate = &t
 	}
 
@@ -84,6 +87,9 @@ func parseEarningsCalendar(calendar *models.Calendar, earnings map[string]interf
 	assignCalendarEstimate(&calendar.RevenueHigh, earnings, "revenueHigh")
 	assignCalendarEstimate(&calendar.RevenueLow, earnings, "revenueLow")
 	assignCalendarEstimate(&calendar.RevenueAverage, earnings, "revenueAverage")
+	if estimate, ok := earnings["isEarningsDateEstimate"].(bool); ok {
+		calendar.IsEarningsDateEstimate = &estimate
+	}
 }
 
 func parseEarningsDates(value interface{}) []time.Time {
@@ -94,7 +100,7 @@ func parseEarningsDates(value interface{}) []time.Time {
 	dates := make([]time.Time, 0, len(earningsDates))
 	for _, dateVal := range earningsDates {
 		if timestamp := calendarTimestamp(dateVal); timestamp > 0 {
-			dates = append(dates, time.Unix(int64(timestamp), 0))
+			dates = append(dates, time.Unix(int64(timestamp), 0).UTC())
 		}
 	}
 	return dates

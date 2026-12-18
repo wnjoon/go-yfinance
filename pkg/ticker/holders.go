@@ -219,6 +219,10 @@ func cloneInsiderHolders(holders []models.InsiderHolder) []models.InsiderHolder 
 			value := *holder.PositionDirectDate
 			result[i].PositionDirectDate = &value
 		}
+		if holder.PositionIndirectDate != nil {
+			value := *holder.PositionIndirectDate
+			result[i].PositionIndirectDate = &value
+		}
 	}
 	return result
 }
@@ -305,7 +309,7 @@ func (t *Ticker) parseOwnershipList(data map[string]interface{}) []models.Holder
 		// Parse reportDate
 		var reportDate time.Time
 		if dateVal := getNestedFloat(itemMap, "reportDate"); dateVal > 0 {
-			reportDate = time.Unix(int64(dateVal), 0)
+			reportDate = time.Unix(int64(dateVal), 0).UTC()
 		}
 
 		holder := models.Holder{
@@ -340,7 +344,7 @@ func (t *Ticker) parseInsiderTransactions(data map[string]interface{}) []models.
 		// Parse startDate
 		var startDate time.Time
 		if dateVal := getNestedFloat(itemMap, "startDate"); dateVal > 0 {
-			startDate = time.Unix(int64(dateVal), 0)
+			startDate = time.Unix(int64(dateVal), 0).UTC()
 		}
 
 		tx := models.InsiderTransaction{
@@ -376,14 +380,18 @@ func (t *Ticker) parseInsiderHolders(data map[string]interface{}) []models.Insid
 		}
 
 		// Parse dates
-		var latestTransDate, positionDirectDate *time.Time
+		var latestTransDate, positionDirectDate, positionIndirectDate *time.Time
 		if dateVal := getNestedFloat(itemMap, "latestTransDate"); dateVal > 0 {
-			t := time.Unix(int64(dateVal), 0)
+			t := time.Unix(int64(dateVal), 0).UTC()
 			latestTransDate = &t
 		}
 		if dateVal := getNestedFloat(itemMap, "positionDirectDate"); dateVal > 0 {
-			t := time.Unix(int64(dateVal), 0)
+			t := time.Unix(int64(dateVal), 0).UTC()
 			positionDirectDate = &t
+		}
+		if dateVal := getNestedFloat(itemMap, "positionIndirectDate"); dateVal > 0 {
+			t := time.Unix(int64(dateVal), 0).UTC()
+			positionIndirectDate = &t
 		}
 
 		holder := models.InsiderHolder{
@@ -393,6 +401,7 @@ func (t *Ticker) parseInsiderHolders(data map[string]interface{}) []models.Insid
 			MostRecentTransaction: getString(itemMap, "transactionDescription"),
 			LatestTransDate:       latestTransDate,
 			PositionDirectDate:    positionDirectDate,
+			PositionIndirectDate:  positionIndirectDate,
 			SharesOwnedDirectly:   int64(getNestedFloat(itemMap, "positionDirect")),
 			SharesOwnedIndirectly: int64(getNestedFloat(itemMap, "positionIndirect")),
 		}
