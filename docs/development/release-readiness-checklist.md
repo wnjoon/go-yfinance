@@ -38,6 +38,13 @@ names that do not match the actual upstream parity target.
   directly. Its work was split into one branch and PR per behavior (#18–#27),
   each rebased onto `main` and verified before merge; the release PR only adds
   the audit and release documentation. Itemized in `v1.8.0-progress.md`.
+- Python yfinance `1.9.0` is a normal release; the Go tag `v1.9.0` matches it
+  directly. Its work was split into one branch and PR per behavior (#31–#39),
+  each rebased onto `main` and verified before merge, after five design
+  decisions were settled on issue #30 (no `FastInfo` deprecation, financials
+  key sync, a single options refetch, `GetMIC("XA") == "CHIA"`, terminal
+  WebSocket `Close`). The release PR only adds the audit and release
+  documentation. Itemized in `v1.9.0-progress.md`.
 
 ## 2. Upstream Parity Audit
 
