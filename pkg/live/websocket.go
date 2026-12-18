@@ -191,7 +191,10 @@ func (ws *WebSocket) Unsubscribe(symbols []string) error {
 }
 
 // Listen starts listening for messages and calls the handler for each message.
-// This method blocks until Close() is called or an unrecoverable error occurs.
+// This method blocks until Close() is called or the initial connection fails.
+// If the connection drops, Listen reconnects and resubscribes; failed attempts
+// are reported to the error handler and retried every reconnect delay until
+// Close() is called, in which case Listen returns nil.
 //
 // Example:
 //
@@ -245,15 +248,41 @@ func (ws *WebSocket) Listen(handler MessageHandler) error {
 					errorHandler(err)
 				}
 
-				// Attempt reconnection
-				if reconnectErr := ws.reconnect(); reconnectErr != nil {
-					if errors.Is(reconnectErr, errWebSocketClosed) {
-						return nil
-					}
-					return reconnectErr
+				// Attempt reconnection, retrying until it succeeds or Close().
+				if !ws.reconnectUntilClosed() {
+					return nil
 				}
 			}
 		}
+	}
+}
+
+// reconnectUntilClosed redials and resubscribes, retrying after every failure
+// (each is reported to the error handler) once reconnectDelay has elapsed. It
+// returns true when the connection is re-established and false when the client
+// was closed, which ends Listen normally.
+func (ws *WebSocket) reconnectUntilClosed() bool {
+	for {
+		err := ws.reconnect()
+		if err == nil {
+			return true
+		}
+		if errors.Is(err, errWebSocketClosed) {
+			return false
+		}
+
+		ws.mu.RLock()
+		closed := ws.isClosed
+		errorHandler := ws.errorHandler
+		ws.mu.RUnlock()
+		if closed {
+			return false
+		}
+		if errorHandler != nil {
+			errorHandler(err)
+		}
+		// reconnect waits reconnectDelay before every attempt, so this loop
+		// is paced and Close() interrupts the wait through ws.done.
 	}
 }
 
@@ -274,7 +303,12 @@ func (ws *WebSocket) ListenAsync(handler MessageHandler) error {
 	return nil
 }
 
-// Close closes the WebSocket connection.
+// Close closes the WebSocket connection and stops Listen, including any
+// reconnect attempts in progress.
+//
+// Close is terminal: a closed client cannot be reused, and Connect, Subscribe
+// and Listen return an error afterwards. Create a new client with New to
+// stream again. Calling Close more than once is safe.
 func (ws *WebSocket) Close() error {
 	ws.mu.Lock()
 	if ws.isClosed {
