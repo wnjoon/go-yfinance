@@ -3033,6 +3033,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#type-topanalyst" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        type TopAnalyst
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#type-tradingperiod" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6579,6 +6590,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#type-topanalyst" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        type TopAnalyst
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#type-tradingperiod" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7003,6 +7025,7 @@
 <li><a href="#TimeseriesDataPoint">type TimeseriesDataPoint</a></li>
 <li><a href="#TimeseriesResponse">type TimeseriesResponse</a></li>
 <li><a href="#TimeseriesResult">type TimeseriesResult</a></li>
+<li><a href="#TopAnalyst">type TopAnalyst</a></li>
 <li><a href="#TradingPeriod">type TradingPeriod</a></li>
 <li><a href="#TransactionStats">type TransactionStats</a></li>
 <li><a href="#ValuationMeasureRow">type ValuationMeasureRow</a></li>
@@ -11006,95 +11029,118 @@
 <a id="__codelineno-236-9" name="__codelineno-236-9" href="#__codelineno-236-9"></a><span class="w">    </span><span class="nx">RawData</span><span class="w"> </span><span class="p">[]</span><span class="nx">TimeseriesDataPoint</span><span class="w"> </span><span class="s">`json:"-"`</span>
 <a id="__codelineno-236-10" name="__codelineno-236-10" href="#__codelineno-236-10"></a><span class="p">}</span>
 </code></pre></div>
+<p><a name="TopAnalyst"></a></p>
+<h2 id="type-topanalyst">type TopAnalyst</h2>
+<p>TopAnalyst is one row of Yahoo's "Top Analysts" table: a firm's current rating on a ticker together with Yahoo's accuracy scores for that firm.</p>
+<p>Scores are on a 0-100 scale. Yahoo omits a score or the price target when it has none, in which case the pointer is nil.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-237-1" name="__codelineno-237-1" href="#__codelineno-237-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">TopAnalyst</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-237-2" name="__codelineno-237-2" href="#__codelineno-237-2"></a><span class="w">    </span><span class="c1">// Firm is the analyst firm name (e.g. "Wedbush").</span>
+<a id="__codelineno-237-3" name="__codelineno-237-3" href="#__codelineno-237-3"></a><span class="w">    </span><span class="nx">Firm</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"firm"`</span>
+<a id="__codelineno-237-4" name="__codelineno-237-4" href="#__codelineno-237-4"></a><span class="w">    </span><span class="c1">// OverallScore is Yahoo's overall accuracy score for the firm on this</span>
+<a id="__codelineno-237-5" name="__codelineno-237-5" href="#__codelineno-237-5"></a><span class="w">    </span><span class="c1">// ticker (fin_score). Nil when Yahoo has no score.</span>
+<a id="__codelineno-237-6" name="__codelineno-237-6" href="#__codelineno-237-6"></a><span class="w">    </span><span class="nx">OverallScore</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"overallScore,omitempty"`</span>
+<a id="__codelineno-237-7" name="__codelineno-237-7" href="#__codelineno-237-7"></a><span class="w">    </span><span class="c1">// DirectionScore is the score for calling the price direction (dir).</span>
+<a id="__codelineno-237-8" name="__codelineno-237-8" href="#__codelineno-237-8"></a><span class="w">    </span><span class="nx">DirectionScore</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"directionScore,omitempty"`</span>
+<a id="__codelineno-237-9" name="__codelineno-237-9" href="#__codelineno-237-9"></a><span class="w">    </span><span class="c1">// PriceScore is the score for the accuracy of price targets (pt).</span>
+<a id="__codelineno-237-10" name="__codelineno-237-10" href="#__codelineno-237-10"></a><span class="w">    </span><span class="nx">PriceScore</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"priceScore,omitempty"`</span>
+<a id="__codelineno-237-11" name="__codelineno-237-11" href="#__codelineno-237-11"></a><span class="w">    </span><span class="c1">// Rating is the firm's current rating (e.g. "Outperform").</span>
+<a id="__codelineno-237-12" name="__codelineno-237-12" href="#__codelineno-237-12"></a><span class="w">    </span><span class="nx">Rating</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"rating"`</span>
+<a id="__codelineno-237-13" name="__codelineno-237-13" href="#__codelineno-237-13"></a><span class="w">    </span><span class="c1">// PriceTarget is the firm's current price target. Nil when none.</span>
+<a id="__codelineno-237-14" name="__codelineno-237-14" href="#__codelineno-237-14"></a><span class="w">    </span><span class="nx">PriceTarget</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"priceTarget,omitempty"`</span>
+<a id="__codelineno-237-15" name="__codelineno-237-15" href="#__codelineno-237-15"></a><span class="w">    </span><span class="c1">// Date is the announcement date of the current rating (UTC). The zero</span>
+<a id="__codelineno-237-16" name="__codelineno-237-16" href="#__codelineno-237-16"></a><span class="w">    </span><span class="c1">// time means Yahoo sent no (or an unparsable) date.</span>
+<a id="__codelineno-237-17" name="__codelineno-237-17" href="#__codelineno-237-17"></a><span class="w">    </span><span class="nx">Date</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="w"> </span><span class="s">`json:"date"`</span>
+<a id="__codelineno-237-18" name="__codelineno-237-18" href="#__codelineno-237-18"></a><span class="p">}</span>
+</code></pre></div>
 <p><a name="TradingPeriod"></a></p>
 <h2 id="type-tradingperiod">type TradingPeriod</h2>
 <p>TradingPeriod represents one exchange trading session. Start and End are Unix seconds. PreStart/PreEnd and PostStart/PostEnd are nil when Yahoo does not provide extended-hours sessions for that day.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-237-1" name="__codelineno-237-1" href="#__codelineno-237-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">TradingPeriod</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-237-2" name="__codelineno-237-2" href="#__codelineno-237-2"></a><span class="w">    </span><span class="nx">Start</span><span class="w">     </span><span class="kt">int64</span><span class="w">  </span><span class="s">`json:"start"`</span>
-<a id="__codelineno-237-3" name="__codelineno-237-3" href="#__codelineno-237-3"></a><span class="w">    </span><span class="nx">End</span><span class="w">       </span><span class="kt">int64</span><span class="w">  </span><span class="s">`json:"end"`</span>
-<a id="__codelineno-237-4" name="__codelineno-237-4" href="#__codelineno-237-4"></a><span class="w">    </span><span class="nx">PreStart</span><span class="w">  </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"preStart,omitempty"`</span>
-<a id="__codelineno-237-5" name="__codelineno-237-5" href="#__codelineno-237-5"></a><span class="w">    </span><span class="nx">PreEnd</span><span class="w">    </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"preEnd,omitempty"`</span>
-<a id="__codelineno-237-6" name="__codelineno-237-6" href="#__codelineno-237-6"></a><span class="w">    </span><span class="nx">PostStart</span><span class="w"> </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"postStart,omitempty"`</span>
-<a id="__codelineno-237-7" name="__codelineno-237-7" href="#__codelineno-237-7"></a><span class="w">    </span><span class="nx">PostEnd</span><span class="w">   </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"postEnd,omitempty"`</span>
-<a id="__codelineno-237-8" name="__codelineno-237-8" href="#__codelineno-237-8"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-238-1" name="__codelineno-238-1" href="#__codelineno-238-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">TradingPeriod</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-238-2" name="__codelineno-238-2" href="#__codelineno-238-2"></a><span class="w">    </span><span class="nx">Start</span><span class="w">     </span><span class="kt">int64</span><span class="w">  </span><span class="s">`json:"start"`</span>
+<a id="__codelineno-238-3" name="__codelineno-238-3" href="#__codelineno-238-3"></a><span class="w">    </span><span class="nx">End</span><span class="w">       </span><span class="kt">int64</span><span class="w">  </span><span class="s">`json:"end"`</span>
+<a id="__codelineno-238-4" name="__codelineno-238-4" href="#__codelineno-238-4"></a><span class="w">    </span><span class="nx">PreStart</span><span class="w">  </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"preStart,omitempty"`</span>
+<a id="__codelineno-238-5" name="__codelineno-238-5" href="#__codelineno-238-5"></a><span class="w">    </span><span class="nx">PreEnd</span><span class="w">    </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"preEnd,omitempty"`</span>
+<a id="__codelineno-238-6" name="__codelineno-238-6" href="#__codelineno-238-6"></a><span class="w">    </span><span class="nx">PostStart</span><span class="w"> </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"postStart,omitempty"`</span>
+<a id="__codelineno-238-7" name="__codelineno-238-7" href="#__codelineno-238-7"></a><span class="w">    </span><span class="nx">PostEnd</span><span class="w">   </span><span class="o">*</span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"postEnd,omitempty"`</span>
+<a id="__codelineno-238-8" name="__codelineno-238-8" href="#__codelineno-238-8"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="TransactionStats"></a></p>
 <h2 id="type-transactionstats">type TransactionStats</h2>
 <p>TransactionStats represents statistics for a type of transaction.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-238-1" name="__codelineno-238-1" href="#__codelineno-238-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">TransactionStats</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-238-2" name="__codelineno-238-2" href="#__codelineno-238-2"></a><span class="w">    </span><span class="c1">// Shares is the number of shares involved.</span>
-<a id="__codelineno-238-3" name="__codelineno-238-3" href="#__codelineno-238-3"></a><span class="w">    </span><span class="nx">Shares</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"shares"`</span>
-<a id="__codelineno-238-4" name="__codelineno-238-4" href="#__codelineno-238-4"></a>
-<a id="__codelineno-238-5" name="__codelineno-238-5" href="#__codelineno-238-5"></a><span class="w">    </span><span class="c1">// Transactions is the number of transactions.</span>
-<a id="__codelineno-238-6" name="__codelineno-238-6" href="#__codelineno-238-6"></a><span class="w">    </span><span class="nx">Transactions</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="s">`json:"transactions"`</span>
-<a id="__codelineno-238-7" name="__codelineno-238-7" href="#__codelineno-238-7"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-239-1" name="__codelineno-239-1" href="#__codelineno-239-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">TransactionStats</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-239-2" name="__codelineno-239-2" href="#__codelineno-239-2"></a><span class="w">    </span><span class="c1">// Shares is the number of shares involved.</span>
+<a id="__codelineno-239-3" name="__codelineno-239-3" href="#__codelineno-239-3"></a><span class="w">    </span><span class="nx">Shares</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"shares"`</span>
+<a id="__codelineno-239-4" name="__codelineno-239-4" href="#__codelineno-239-4"></a>
+<a id="__codelineno-239-5" name="__codelineno-239-5" href="#__codelineno-239-5"></a><span class="w">    </span><span class="c1">// Transactions is the number of transactions.</span>
+<a id="__codelineno-239-6" name="__codelineno-239-6" href="#__codelineno-239-6"></a><span class="w">    </span><span class="nx">Transactions</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="s">`json:"transactions"`</span>
+<a id="__codelineno-239-7" name="__codelineno-239-7" href="#__codelineno-239-7"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="ValuationMeasureRow"></a></p>
 <h2 id="type-valuationmeasurerow">type ValuationMeasureRow</h2>
 <p>ValuationMeasureRow represents one row in the valuation measures table.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-239-1" name="__codelineno-239-1" href="#__codelineno-239-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">ValuationMeasureRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-239-2" name="__codelineno-239-2" href="#__codelineno-239-2"></a><span class="w">    </span><span class="c1">// Name is the valuation measure label, such as "Market Cap".</span>
-<a id="__codelineno-239-3" name="__codelineno-239-3" href="#__codelineno-239-3"></a><span class="w">    </span><span class="nx">Name</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"name"`</span>
-<a id="__codelineno-239-4" name="__codelineno-239-4" href="#__codelineno-239-4"></a>
-<a id="__codelineno-239-5" name="__codelineno-239-5" href="#__codelineno-239-5"></a><span class="w">    </span><span class="c1">// Values maps each column name to a string representation of the raw value.</span>
-<a id="__codelineno-239-6" name="__codelineno-239-6" href="#__codelineno-239-6"></a><span class="w">    </span><span class="c1">//</span>
-<a id="__codelineno-239-7" name="__codelineno-239-7" href="#__codelineno-239-7"></a><span class="w">    </span><span class="c1">// This is kept for compatibility with go-yfinance versions that exposed</span>
-<a id="__codelineno-239-8" name="__codelineno-239-8" href="#__codelineno-239-8"></a><span class="w">    </span><span class="c1">// valuation cells as strings from Yahoo's key-statistics HTML page.</span>
-<a id="__codelineno-239-9" name="__codelineno-239-9" href="#__codelineno-239-9"></a><span class="w">    </span><span class="nx">Values</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"values"`</span>
-<a id="__codelineno-239-10" name="__codelineno-239-10" href="#__codelineno-239-10"></a>
-<a id="__codelineno-239-11" name="__codelineno-239-11" href="#__codelineno-239-11"></a><span class="w">    </span><span class="c1">// RawValues maps each column name to Yahoo's raw numeric value.</span>
-<a id="__codelineno-239-12" name="__codelineno-239-12" href="#__codelineno-239-12"></a><span class="w">    </span><span class="c1">// Missing cells are stored as nil.</span>
-<a id="__codelineno-239-13" name="__codelineno-239-13" href="#__codelineno-239-13"></a><span class="w">    </span><span class="nx">RawValues</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"rawValues,omitempty"`</span>
-<a id="__codelineno-239-14" name="__codelineno-239-14" href="#__codelineno-239-14"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-240-1" name="__codelineno-240-1" href="#__codelineno-240-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">ValuationMeasureRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-240-2" name="__codelineno-240-2" href="#__codelineno-240-2"></a><span class="w">    </span><span class="c1">// Name is the valuation measure label, such as "Market Cap".</span>
+<a id="__codelineno-240-3" name="__codelineno-240-3" href="#__codelineno-240-3"></a><span class="w">    </span><span class="nx">Name</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"name"`</span>
+<a id="__codelineno-240-4" name="__codelineno-240-4" href="#__codelineno-240-4"></a>
+<a id="__codelineno-240-5" name="__codelineno-240-5" href="#__codelineno-240-5"></a><span class="w">    </span><span class="c1">// Values maps each column name to a string representation of the raw value.</span>
+<a id="__codelineno-240-6" name="__codelineno-240-6" href="#__codelineno-240-6"></a><span class="w">    </span><span class="c1">//</span>
+<a id="__codelineno-240-7" name="__codelineno-240-7" href="#__codelineno-240-7"></a><span class="w">    </span><span class="c1">// This is kept for compatibility with go-yfinance versions that exposed</span>
+<a id="__codelineno-240-8" name="__codelineno-240-8" href="#__codelineno-240-8"></a><span class="w">    </span><span class="c1">// valuation cells as strings from Yahoo's key-statistics HTML page.</span>
+<a id="__codelineno-240-9" name="__codelineno-240-9" href="#__codelineno-240-9"></a><span class="w">    </span><span class="nx">Values</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"values"`</span>
+<a id="__codelineno-240-10" name="__codelineno-240-10" href="#__codelineno-240-10"></a>
+<a id="__codelineno-240-11" name="__codelineno-240-11" href="#__codelineno-240-11"></a><span class="w">    </span><span class="c1">// RawValues maps each column name to Yahoo's raw numeric value.</span>
+<a id="__codelineno-240-12" name="__codelineno-240-12" href="#__codelineno-240-12"></a><span class="w">    </span><span class="c1">// Missing cells are stored as nil.</span>
+<a id="__codelineno-240-13" name="__codelineno-240-13" href="#__codelineno-240-13"></a><span class="w">    </span><span class="nx">RawValues</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"rawValues,omitempty"`</span>
+<a id="__codelineno-240-14" name="__codelineno-240-14" href="#__codelineno-240-14"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="ValuationMeasureRow.SetValue"></a></p>
 <h3 id="func-valuationmeasurerow-setvalue">func (*ValuationMeasureRow) SetValue</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-240-1" name="__codelineno-240-1" href="#__codelineno-240-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasureRow</span><span class="p">)</span><span class="w"> </span><span class="nx">SetValue</span><span class="p">(</span><span class="nx">column</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-241-1" name="__codelineno-241-1" href="#__codelineno-241-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasureRow</span><span class="p">)</span><span class="w"> </span><span class="nx">SetValue</span><span class="p">(</span><span class="nx">column</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="p">)</span>
 </code></pre></div>
 <p>SetValue stores a raw numeric valuation cell while maintaining the compatibility string map.</p>
 <p><a name="ValuationMeasures"></a></p>
 <h2 id="type-valuationmeasures">type ValuationMeasures</h2>
 <p>ValuationMeasures represents Yahoo Finance's key-statistics valuation table.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-241-1" name="__codelineno-241-1" href="#__codelineno-241-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">ValuationMeasures</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-241-2" name="__codelineno-241-2" href="#__codelineno-241-2"></a><span class="w">    </span><span class="c1">// Columns are the table value columns, such as "Current" and quarter-end dates.</span>
-<a id="__codelineno-241-3" name="__codelineno-241-3" href="#__codelineno-241-3"></a><span class="w">    </span><span class="nx">Columns</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"columns"`</span>
-<a id="__codelineno-241-4" name="__codelineno-241-4" href="#__codelineno-241-4"></a>
-<a id="__codelineno-241-5" name="__codelineno-241-5" href="#__codelineno-241-5"></a><span class="w">    </span><span class="c1">// Rows contains one row per valuation measure.</span>
-<a id="__codelineno-241-6" name="__codelineno-241-6" href="#__codelineno-241-6"></a><span class="w">    </span><span class="nx">Rows</span><span class="w"> </span><span class="p">[]</span><span class="nx">ValuationMeasureRow</span><span class="w"> </span><span class="s">`json:"rows"`</span>
-<a id="__codelineno-241-7" name="__codelineno-241-7" href="#__codelineno-241-7"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-242-1" name="__codelineno-242-1" href="#__codelineno-242-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">ValuationMeasures</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-242-2" name="__codelineno-242-2" href="#__codelineno-242-2"></a><span class="w">    </span><span class="c1">// Columns are the table value columns, such as "Current" and quarter-end dates.</span>
+<a id="__codelineno-242-3" name="__codelineno-242-3" href="#__codelineno-242-3"></a><span class="w">    </span><span class="nx">Columns</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"columns"`</span>
+<a id="__codelineno-242-4" name="__codelineno-242-4" href="#__codelineno-242-4"></a>
+<a id="__codelineno-242-5" name="__codelineno-242-5" href="#__codelineno-242-5"></a><span class="w">    </span><span class="c1">// Rows contains one row per valuation measure.</span>
+<a id="__codelineno-242-6" name="__codelineno-242-6" href="#__codelineno-242-6"></a><span class="w">    </span><span class="nx">Rows</span><span class="w"> </span><span class="p">[]</span><span class="nx">ValuationMeasureRow</span><span class="w"> </span><span class="s">`json:"rows"`</span>
+<a id="__codelineno-242-7" name="__codelineno-242-7" href="#__codelineno-242-7"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="ValuationMeasures.Empty"></a></p>
 <h3 id="func-valuationmeasures-empty">func (*ValuationMeasures) Empty</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-242-1" name="__codelineno-242-1" href="#__codelineno-242-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasures</span><span class="p">)</span><span class="w"> </span><span class="nx">Empty</span><span class="p">()</span><span class="w"> </span><span class="kt">bool</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-243-1" name="__codelineno-243-1" href="#__codelineno-243-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasures</span><span class="p">)</span><span class="w"> </span><span class="nx">Empty</span><span class="p">()</span><span class="w"> </span><span class="kt">bool</span>
 </code></pre></div>
 <p>Empty reports whether the valuation table has no rows.</p>
 <p><a name="ValuationMeasures.FloatValue"></a></p>
 <h3 id="func-valuationmeasures-floatvalue">func (*ValuationMeasures) FloatValue</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-243-1" name="__codelineno-243-1" href="#__codelineno-243-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasures</span><span class="p">)</span><span class="w"> </span><span class="nx">FloatValue</span><span class="p">(</span><span class="nx">rowName</span><span class="p">,</span><span class="w"> </span><span class="nx">columnName</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">float64</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-244-1" name="__codelineno-244-1" href="#__codelineno-244-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasures</span><span class="p">)</span><span class="w"> </span><span class="nx">FloatValue</span><span class="p">(</span><span class="nx">rowName</span><span class="p">,</span><span class="w"> </span><span class="nx">columnName</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">float64</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span>
 </code></pre></div>
 <p>FloatValue returns the raw numeric value by row name and column name. It returns false when the row/column is missing or the cell has no value.</p>
 <p><a name="ValuationMeasures.Value"></a></p>
 <h3 id="func-valuationmeasures-value">func (*ValuationMeasures) Value</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-244-1" name="__codelineno-244-1" href="#__codelineno-244-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasures</span><span class="p">)</span><span class="w"> </span><span class="nx">Value</span><span class="p">(</span><span class="nx">rowName</span><span class="p">,</span><span class="w"> </span><span class="nx">columnName</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-245-1" name="__codelineno-245-1" href="#__codelineno-245-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">ValuationMeasures</span><span class="p">)</span><span class="w"> </span><span class="nx">Value</span><span class="p">(</span><span class="nx">rowName</span><span class="p">,</span><span class="w"> </span><span class="nx">columnName</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span>
 </code></pre></div>
 <p>Value returns a value by row name and column name.</p>
 <p><a name="YearlyEarnings"></a></p>
 <h2 id="type-yearlyearnings">type YearlyEarnings</h2>
 <p>YearlyEarnings is one fiscal-year row of the Yahoo "earnings" module (earnings.financialsChart.yearly).</p>
 <p>Monetary values are in Earnings.FinancialCurrency. A nil pointer means Yahoo did not report the value.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-245-1" name="__codelineno-245-1" href="#__codelineno-245-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">YearlyEarnings</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-245-2" name="__codelineno-245-2" href="#__codelineno-245-2"></a><span class="w">    </span><span class="c1">// Year is the fiscal year (the "Year" label), e.g. 2025.</span>
-<a id="__codelineno-245-3" name="__codelineno-245-3" href="#__codelineno-245-3"></a><span class="w">    </span><span class="nx">Year</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="s">`json:"year"`</span>
-<a id="__codelineno-245-4" name="__codelineno-245-4" href="#__codelineno-245-4"></a>
-<a id="__codelineno-245-5" name="__codelineno-245-5" href="#__codelineno-245-5"></a><span class="w">    </span><span class="c1">// Revenue is the total revenue for the year.</span>
-<a id="__codelineno-245-6" name="__codelineno-245-6" href="#__codelineno-245-6"></a><span class="w">    </span><span class="nx">Revenue</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"revenue,omitempty"`</span>
-<a id="__codelineno-245-7" name="__codelineno-245-7" href="#__codelineno-245-7"></a>
-<a id="__codelineno-245-8" name="__codelineno-245-8" href="#__codelineno-245-8"></a><span class="w">    </span><span class="c1">// Earnings is the net earnings for the year.</span>
-<a id="__codelineno-245-9" name="__codelineno-245-9" href="#__codelineno-245-9"></a><span class="w">    </span><span class="nx">Earnings</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"earnings,omitempty"`</span>
-<a id="__codelineno-245-10" name="__codelineno-245-10" href="#__codelineno-245-10"></a>
-<a id="__codelineno-245-11" name="__codelineno-245-11" href="#__codelineno-245-11"></a><span class="w">    </span><span class="c1">// ProfitMargin is Earnings divided by Revenue, when reported.</span>
-<a id="__codelineno-245-12" name="__codelineno-245-12" href="#__codelineno-245-12"></a><span class="w">    </span><span class="nx">ProfitMargin</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"profitMargin,omitempty"`</span>
-<a id="__codelineno-245-13" name="__codelineno-245-13" href="#__codelineno-245-13"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-246-1" name="__codelineno-246-1" href="#__codelineno-246-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">YearlyEarnings</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-246-2" name="__codelineno-246-2" href="#__codelineno-246-2"></a><span class="w">    </span><span class="c1">// Year is the fiscal year (the "Year" label), e.g. 2025.</span>
+<a id="__codelineno-246-3" name="__codelineno-246-3" href="#__codelineno-246-3"></a><span class="w">    </span><span class="nx">Year</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="s">`json:"year"`</span>
+<a id="__codelineno-246-4" name="__codelineno-246-4" href="#__codelineno-246-4"></a>
+<a id="__codelineno-246-5" name="__codelineno-246-5" href="#__codelineno-246-5"></a><span class="w">    </span><span class="c1">// Revenue is the total revenue for the year.</span>
+<a id="__codelineno-246-6" name="__codelineno-246-6" href="#__codelineno-246-6"></a><span class="w">    </span><span class="nx">Revenue</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"revenue,omitempty"`</span>
+<a id="__codelineno-246-7" name="__codelineno-246-7" href="#__codelineno-246-7"></a>
+<a id="__codelineno-246-8" name="__codelineno-246-8" href="#__codelineno-246-8"></a><span class="w">    </span><span class="c1">// Earnings is the net earnings for the year.</span>
+<a id="__codelineno-246-9" name="__codelineno-246-9" href="#__codelineno-246-9"></a><span class="w">    </span><span class="nx">Earnings</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"earnings,omitempty"`</span>
+<a id="__codelineno-246-10" name="__codelineno-246-10" href="#__codelineno-246-10"></a>
+<a id="__codelineno-246-11" name="__codelineno-246-11" href="#__codelineno-246-11"></a><span class="w">    </span><span class="c1">// ProfitMargin is Earnings divided by Revenue, when reported.</span>
+<a id="__codelineno-246-12" name="__codelineno-246-12" href="#__codelineno-246-12"></a><span class="w">    </span><span class="nx">ProfitMargin</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"profitMargin,omitempty"`</span>
+<a id="__codelineno-246-13" name="__codelineno-246-13" href="#__codelineno-246-13"></a><span class="p">}</span>
 </code></pre></div>
 
 

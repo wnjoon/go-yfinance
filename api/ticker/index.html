@@ -1124,6 +1124,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#func-ticker-topanalysts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        func (*Ticker) TopAnalysts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#func-ticker-valuation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3237,6 +3248,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#func-ticker-topanalysts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        func (*Ticker) TopAnalysts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#func-ticker-valuation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3409,6 +3431,7 @@
 <li><a href="#Ticker.Splits">func (t *Ticker) Splits() ([]models.Split, error)</a></li>
 <li><a href="#Ticker.Strikes">func (t *Ticker) Strikes() ([]float64, error)</a></li>
 <li><a href="#Ticker.Symbol">func (t *Ticker) Symbol() string</a></li>
+<li><a href="#Ticker.TopAnalysts">func (t *Ticker) TopAnalysts() ([]models.TopAnalyst, error)</a></li>
 <li><a href="#Ticker.Valuation">func (t *Ticker) Valuation() (*models.ValuationMeasures, error)</a></li>
 <li><a href="#Ticker.ValuationMeasures">func (t *Ticker) ValuationMeasures() (*models.ValuationMeasures, error)</a></li>
 </ul>
@@ -3892,14 +3915,35 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-73-1" name="__codelineno-73-1" href="#__codelineno-73-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">Symbol</span><span class="p">()</span><span class="w"> </span><span class="kt">string</span>
 </code></pre></div>
 <p>Symbol returns the ticker symbol.</p>
+<p><a name="Ticker.TopAnalysts"></a></p>
+<h3 id="func-ticker-topanalysts">func (*Ticker) TopAnalysts</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-74-1" name="__codelineno-74-1" href="#__codelineno-74-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">TopAnalysts</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><span class="nx">models</span><span class="p">.</span><span class="nx">TopAnalyst</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+</code></pre></div>
+<p>TopAnalysts returns the "Top Analysts" table from Yahoo's analyst-insights page: one row per firm with its current rating, price target and Yahoo's accuracy scores for that firm on this ticker. Rows keep Yahoo's order, best overall score first, and only current ratings are included.</p>
+<p>Yahoo serves at most 100 rows per request, so the method pages by offset until Yahoo returns an empty page or the reported total is reached. The result is never nil: tickers without analyst coverage (indices, for example) yield an empty slice. Results are cached per Ticker until ClearCache is called; errors are not cached.</p>
+<p>This matches Python yfinance's Ticker.top_analysts property. The request is crumb-authenticated, as every Python yfinance request is.</p>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-75-1" name="__codelineno-75-1" href="#__codelineno-75-1"></a>t, _ := ticker.New("AMZN")
+<a id="__codelineno-75-2" name="__codelineno-75-2" href="#__codelineno-75-2"></a>defer t.Close()
+<a id="__codelineno-75-3" name="__codelineno-75-3" href="#__codelineno-75-3"></a>
+<a id="__codelineno-75-4" name="__codelineno-75-4" href="#__codelineno-75-4"></a>analysts, err := t.TopAnalysts()
+<a id="__codelineno-75-5" name="__codelineno-75-5" href="#__codelineno-75-5"></a>if err != nil {
+<a id="__codelineno-75-6" name="__codelineno-75-6" href="#__codelineno-75-6"></a>    log.Fatal(err)
+<a id="__codelineno-75-7" name="__codelineno-75-7" href="#__codelineno-75-7"></a>}
+<a id="__codelineno-75-8" name="__codelineno-75-8" href="#__codelineno-75-8"></a>for _, a := range analysts {
+<a id="__codelineno-75-9" name="__codelineno-75-9" href="#__codelineno-75-9"></a>    if a.PriceTarget != nil {
+<a id="__codelineno-75-10" name="__codelineno-75-10" href="#__codelineno-75-10"></a>        fmt.Printf("%s: %s, target %.2f\n", a.Firm, a.Rating, *a.PriceTarget)
+<a id="__codelineno-75-11" name="__codelineno-75-11" href="#__codelineno-75-11"></a>    }
+<a id="__codelineno-75-12" name="__codelineno-75-12" href="#__codelineno-75-12"></a>}
+</code></pre></div>
 <p><a name="Ticker.Valuation"></a></p>
 <h3 id="func-ticker-valuation">func (*Ticker) Valuation</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-74-1" name="__codelineno-74-1" href="#__codelineno-74-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">Valuation</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">models</span><span class="p">.</span><span class="nx">ValuationMeasures</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-76-1" name="__codelineno-76-1" href="#__codelineno-76-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">Valuation</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">models</span><span class="p">.</span><span class="nx">ValuationMeasures</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
 </code></pre></div>
 <p>Valuation returns the valuation measures table using Python yfinance's default settings: quarterly period columns capped to the newest five periods.</p>
 <p><a name="Ticker.ValuationMeasures"></a></p>
 <h3 id="func-ticker-valuationmeasures">func (*Ticker) ValuationMeasures</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-75-1" name="__codelineno-75-1" href="#__codelineno-75-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">ValuationMeasures</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">models</span><span class="p">.</span><span class="nx">ValuationMeasures</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-77-1" name="__codelineno-77-1" href="#__codelineno-77-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">ValuationMeasures</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">models</span><span class="p">.</span><span class="nx">ValuationMeasures</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
 </code></pre></div>
 <p>ValuationMeasures is an alias for Valuation.</p>
 
