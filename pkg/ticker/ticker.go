@@ -52,6 +52,10 @@ type Ticker struct {
 	// fetchQuoteSummary. It is a test hook and nil in production.
 	quoteSummaryGetter func(rawURL string, params url.Values) (*client.Response, error)
 
+	// ratingsGetter overrides the crumb-authenticated GET used by
+	// TopAnalysts. It is a test hook and nil in production.
+	ratingsGetter func(rawURL string, params url.Values) (*client.Response, error)
+
 	// Ownership tracking for cleanup
 	ownsClient bool
 }
