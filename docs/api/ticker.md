@@ -214,7 +214,7 @@ BalanceSheet returns the balance sheet data.
 
 Parameters:
 
-- freq: "annual", "yearly", or "quarterly" \(default: "annual"\)
+- freq: "annual", "yearly", "quarterly", or "trailing" \(default: "annual"\)
 
 Note: "yearly" is accepted as an alias for "annual" for Python yfinance compatibility.
 
@@ -275,7 +275,7 @@ CashFlow returns the cash flow statement data.
 
 Parameters:
 
-- freq: "annual", "yearly", or "quarterly" \(default: "annual"\)
+- freq: "annual", "yearly", "quarterly", or "trailing" \(default: "annual"\)
 
 Note: "yearly" is accepted as an alias for "annual" for Python yfinance compatibility.
 
@@ -567,7 +567,7 @@ IncomeStatement returns the income statement data.
 
 Parameters:
 
-- freq: "annual", "yearly", or "quarterly" \(default: "annual"\)
+- freq: "annual", "yearly", "quarterly", or "trailing" \(default: "annual"\)
 
 Note: "yearly" is accepted as an alias for "annual" for Python yfinance compatibility.
 
