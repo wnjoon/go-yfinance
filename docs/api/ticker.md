@@ -143,6 +143,7 @@ All Ticker methods are safe for concurrent use from multiple goroutines.
   - [func \(t \*Ticker\) Splits\(\) \(\[\]models.Split, error\)](<#Ticker.Splits>)
   - [func \(t \*Ticker\) Strikes\(\) \(\[\]float64, error\)](<#Ticker.Strikes>)
   - [func \(t \*Ticker\) Symbol\(\) string](<#Ticker.Symbol>)
+  - [func \(t \*Ticker\) TopAnalysts\(\) \(\[\]models.TopAnalyst, error\)](<#Ticker.TopAnalysts>)
   - [func \(t \*Ticker\) Valuation\(\) \(\*models.ValuationMeasures, error\)](<#Ticker.Valuation>)
   - [func \(t \*Ticker\) ValuationMeasures\(\) \(\*models.ValuationMeasures, error\)](<#Ticker.ValuationMeasures>)
 
@@ -934,6 +935,36 @@ func (t *Ticker) Symbol() string
 ```
 
 Symbol returns the ticker symbol.
+
+<a name="Ticker.TopAnalysts"></a>
+### func \(\*Ticker\) TopAnalysts
+
+```go
+func (t *Ticker) TopAnalysts() ([]models.TopAnalyst, error)
+```
+
+TopAnalysts returns the "Top Analysts" table from Yahoo's analyst\-insights page: one row per firm with its current rating, price target and Yahoo's accuracy scores for that firm on this ticker. Rows keep Yahoo's order, best overall score first, and only current ratings are included.
+
+Yahoo serves at most 100 rows per request, so the method pages by offset until Yahoo returns an empty page or the reported total is reached. The result is never nil: tickers without analyst coverage \(indices, for example\) yield an empty slice. Results are cached per Ticker until ClearCache is called; errors are not cached.
+
+This matches Python yfinance's Ticker.top\_analysts property. The request is crumb\-authenticated, as every Python yfinance request is.
+
+Example:
+
+```
+t, _ := ticker.New("AMZN")
+defer t.Close()
+
+analysts, err := t.TopAnalysts()
+if err != nil {
+    log.Fatal(err)
+}
+for _, a := range analysts {
+    if a.PriceTarget != nil {
+        fmt.Printf("%s: %s, target %.2f\n", a.Firm, a.Rating, *a.PriceTarget)
+    }
+}
+```
 
 <a name="Ticker.Valuation"></a>
 ### func \(\*Ticker\) Valuation

@@ -32,6 +32,7 @@ type analysisCache struct {
 	priceTarget      *models.PriceTarget
 	revenueEstimates []models.RevenueEstimate
 	growthEstimates  []models.GrowthEstimate
+	topAnalysts      []models.TopAnalyst
 
 	earningsEstimates map[models.EPSMethodology][]models.EarningsEstimate
 	epsTrends         map[models.EPSMethodology][]models.EPSTrend

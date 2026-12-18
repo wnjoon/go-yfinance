@@ -55,6 +55,9 @@ const (
 	SectorURL   = Query1URL + "/v1/finance/sectors"
 	IndustryURL = Query1URL + "/v1/finance/industries"
 
+	// RatingsURL serves the analyst ratings behind Yahoo's "Top Analysts" table.
+	RatingsURL = Query1URL + "/v2/ratings/"
+
 	// Calendars (Earnings, IPO, Economic Events, Splits)
 	CalendarURL = Query1URL + "/v1/finance/visualization"
 
