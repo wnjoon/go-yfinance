@@ -133,6 +133,10 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://wnjoon.github.io/go-yfinance/development/v1.9.0-progress/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://wnjoon.github.io/go-yfinance/releases/RELEASE_NOTES_v1.0.0/</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -178,6 +182,10 @@
     </url>
     <url>
          <loc>https://wnjoon.github.io/go-yfinance/releases/RELEASE_NOTES_v1.8.0/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://wnjoon.github.io/go-yfinance/releases/RELEASE_NOTES_v1.9.0/</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
 </urlset>
