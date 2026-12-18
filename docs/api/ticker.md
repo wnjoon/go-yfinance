@@ -99,6 +99,7 @@ All Ticker methods are safe for concurrent use from multiple goroutines.
   - [func \(t \*Ticker\) CashFlow\(freq string\) \(\*models.FinancialStatement, error\)](<#Ticker.CashFlow>)
   - [func \(t \*Ticker\) ClearCache\(\)](<#Ticker.ClearCache>)
   - [func \(t \*Ticker\) Close\(\)](<#Ticker.Close>)
+  - [func \(t \*Ticker\) CorporateActions\(\) \(\[\]models.CorporateAction, error\)](<#Ticker.CorporateActions>)
   - [func \(t \*Ticker\) Dividends\(\) \(\[\]models.Dividend, error\)](<#Ticker.Dividends>)
   - [func \(t \*Ticker\) EPSRevisions\(\) \(\[\]models.EPSRevision, error\)](<#Ticker.EPSRevisions>)
   - [func \(t \*Ticker\) EPSRevisionsWithMethodology\(methodology models.EPSMethodology\) \(\[\]models.EPSRevision, error\)](<#Ticker.EPSRevisionsWithMethodology>)
@@ -308,6 +309,33 @@ func (t *Ticker) Close()
 ```
 
 Close releases resources used by the Ticker. If the client was created by the Ticker, it will be closed.
+
+<a name="Ticker.CorporateActions"></a>
+### func \(\*Ticker\) CorporateActions
+
+```go
+func (t *Ticker) CorporateActions() ([]models.CorporateAction, error)
+```
+
+CorporateActions returns the dividends, splits and other corporate events from the quoteSummary "corporateActions" module.
+
+Event dates are sent by Yahoo as midnight in the exchange timezone and are rounded to the nearest UTC day \(matching Python yfinance\), so the returned Date is always midnight UTC of the calendar date. An empty list yields an empty, non\-nil slice. A payload without the corporateActions list, or with a row lacking meta.dateEpochMs, is an error. The result is cached per Ticker until ClearCache is called; the returned slice is a copy.
+
+Example:
+
+```
+actions, err := ticker.CorporateActions()
+if err != nil {
+    log.Fatal(err)
+}
+for _, a := range actions {
+    if a.Amount != nil {
+        fmt.Printf("%s %s %.4f\n", a.Date.Format("2006-01-02"), a.Type, *a.Amount)
+    } else {
+        fmt.Printf("%s %s %s\n", a.Date.Format("2006-01-02"), a.Type, a.Ratio)
+    }
+}
+```
 
 <a name="Ticker.Dividends"></a>
 ### func \(\*Ticker\) Dividends
