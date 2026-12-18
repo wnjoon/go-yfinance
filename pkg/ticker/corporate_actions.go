@@ -148,13 +148,13 @@ func roundToUTCDay(ms int64) time.Time {
 func cloneCorporateActions(in []models.CorporateAction) []models.CorporateAction {
 	out := make([]models.CorporateAction, len(in))
 	for i, a := range in {
-		a.Amount = copyFloatPtr(a.Amount)
+		a.Amount = cloneCorporateActionFloat(a.Amount)
 		out[i] = a
 	}
 	return out
 }
 
-func copyFloatPtr(p *float64) *float64 {
+func cloneCorporateActionFloat(p *float64) *float64 {
 	if p == nil {
 		return nil
 	}
