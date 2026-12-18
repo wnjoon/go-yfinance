@@ -9309,15 +9309,16 @@
 <h2 id="type-markettimezone">type MarketTimezone</h2>
 <p>MarketTimezone represents timezone information for a market.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-134-1" name="__codelineno-134-1" href="#__codelineno-134-1"></a><span class="kd">type</span><span class="w"> </span><span class="nx">MarketTimezone</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-134-2" name="__codelineno-134-2" href="#__codelineno-134-2"></a><span class="w">    </span><span class="c1">// GMTOffset is the GMT offset in milliseconds.</span>
-<a id="__codelineno-134-3" name="__codelineno-134-3" href="#__codelineno-134-3"></a><span class="w">    </span><span class="nx">GMTOffset</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"gmtoffset,omitempty"`</span>
-<a id="__codelineno-134-4" name="__codelineno-134-4" href="#__codelineno-134-4"></a>
-<a id="__codelineno-134-5" name="__codelineno-134-5" href="#__codelineno-134-5"></a><span class="w">    </span><span class="c1">// Short is the short timezone name (e.g., "EST", "PST").</span>
-<a id="__codelineno-134-6" name="__codelineno-134-6" href="#__codelineno-134-6"></a><span class="w">    </span><span class="nx">Short</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"short,omitempty"`</span>
-<a id="__codelineno-134-7" name="__codelineno-134-7" href="#__codelineno-134-7"></a>
-<a id="__codelineno-134-8" name="__codelineno-134-8" href="#__codelineno-134-8"></a><span class="w">    </span><span class="c1">// Long is the full timezone name (e.g., "Eastern Standard Time").</span>
-<a id="__codelineno-134-9" name="__codelineno-134-9" href="#__codelineno-134-9"></a><span class="w">    </span><span class="nx">Long</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"long,omitempty"`</span>
-<a id="__codelineno-134-10" name="__codelineno-134-10" href="#__codelineno-134-10"></a><span class="p">}</span>
+<a id="__codelineno-134-2" name="__codelineno-134-2" href="#__codelineno-134-2"></a><span class="w">    </span><span class="c1">// GMTOffset is the offset from GMT in seconds (e.g. -18000 for EST, UTC-5).</span>
+<a id="__codelineno-134-3" name="__codelineno-134-3" href="#__codelineno-134-3"></a><span class="w">    </span><span class="c1">// Yahoo sends it as a JSON string; it is parsed to a number.</span>
+<a id="__codelineno-134-4" name="__codelineno-134-4" href="#__codelineno-134-4"></a><span class="w">    </span><span class="nx">GMTOffset</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"gmtoffset,omitempty"`</span>
+<a id="__codelineno-134-5" name="__codelineno-134-5" href="#__codelineno-134-5"></a>
+<a id="__codelineno-134-6" name="__codelineno-134-6" href="#__codelineno-134-6"></a><span class="w">    </span><span class="c1">// Short is the short timezone name (e.g., "EST", "PST").</span>
+<a id="__codelineno-134-7" name="__codelineno-134-7" href="#__codelineno-134-7"></a><span class="w">    </span><span class="nx">Short</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"short,omitempty"`</span>
+<a id="__codelineno-134-8" name="__codelineno-134-8" href="#__codelineno-134-8"></a>
+<a id="__codelineno-134-9" name="__codelineno-134-9" href="#__codelineno-134-9"></a><span class="w">    </span><span class="c1">// Long is the full timezone name (e.g., "Eastern Standard Time").</span>
+<a id="__codelineno-134-10" name="__codelineno-134-10" href="#__codelineno-134-10"></a><span class="w">    </span><span class="nx">Long</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"long,omitempty"`</span>
+<a id="__codelineno-134-11" name="__codelineno-134-11" href="#__codelineno-134-11"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="MultiTickerResult"></a></p>
 <h2 id="type-multitickerresult">type MultiTickerResult</h2>
