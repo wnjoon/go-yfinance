@@ -7642,7 +7642,7 @@
 <p><a name="Calendar"></a></p>
 <h2 id="type-calendar">type Calendar</h2>
 <p>Calendar represents upcoming calendar events for a ticker.</p>
-<p>This includes dividend dates, earnings dates, and earnings estimates.</p>
+<p>This includes dividend dates, earnings dates, and earnings estimates. All dates are in UTC.</p>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>calendar, err := ticker.Calendar()
 <a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>if err != nil {
@@ -7683,7 +7683,11 @@
 <a id="__codelineno-25-26" name="__codelineno-25-26" href="#__codelineno-25-26"></a>
 <a id="__codelineno-25-27" name="__codelineno-25-27" href="#__codelineno-25-27"></a><span class="w">    </span><span class="c1">// RevenueAverage is the average revenue estimate.</span>
 <a id="__codelineno-25-28" name="__codelineno-25-28" href="#__codelineno-25-28"></a><span class="w">    </span><span class="nx">RevenueAverage</span><span class="w"> </span><span class="o">*</span><span class="kt">float64</span><span class="w"> </span><span class="s">`json:"revenueAverage,omitempty"`</span>
-<a id="__codelineno-25-29" name="__codelineno-25-29" href="#__codelineno-25-29"></a><span class="p">}</span>
+<a id="__codelineno-25-29" name="__codelineno-25-29" href="#__codelineno-25-29"></a>
+<a id="__codelineno-25-30" name="__codelineno-25-30" href="#__codelineno-25-30"></a><span class="w">    </span><span class="c1">// IsEarningsDateEstimate reports whether EarningsDate is an estimate rather</span>
+<a id="__codelineno-25-31" name="__codelineno-25-31" href="#__codelineno-25-31"></a><span class="w">    </span><span class="c1">// than a confirmed date. It is nil when Yahoo does not provide the flag.</span>
+<a id="__codelineno-25-32" name="__codelineno-25-32" href="#__codelineno-25-32"></a><span class="w">    </span><span class="nx">IsEarningsDateEstimate</span><span class="w"> </span><span class="o">*</span><span class="kt">bool</span><span class="w"> </span><span class="s">`json:"isEarningsDateEstimate,omitempty"`</span>
+<a id="__codelineno-25-33" name="__codelineno-25-33" href="#__codelineno-25-33"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="Calendar.HasDividend"></a></p>
 <h3 id="func-calendar-hasdividend">func (*Calendar) HasDividend</h3>
@@ -8835,12 +8839,15 @@
 <a id="__codelineno-108-17" name="__codelineno-108-17" href="#__codelineno-108-17"></a><span class="w">    </span><span class="c1">// PositionDirectDate is when direct position was last reported.</span>
 <a id="__codelineno-108-18" name="__codelineno-108-18" href="#__codelineno-108-18"></a><span class="w">    </span><span class="nx">PositionDirectDate</span><span class="w"> </span><span class="o">*</span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="w"> </span><span class="s">`json:"positionDirectDate,omitempty"`</span>
 <a id="__codelineno-108-19" name="__codelineno-108-19" href="#__codelineno-108-19"></a>
-<a id="__codelineno-108-20" name="__codelineno-108-20" href="#__codelineno-108-20"></a><span class="w">    </span><span class="c1">// SharesOwnedDirectly is the number of shares owned directly.</span>
-<a id="__codelineno-108-21" name="__codelineno-108-21" href="#__codelineno-108-21"></a><span class="w">    </span><span class="nx">SharesOwnedDirectly</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"sharesOwnedDirectly"`</span>
+<a id="__codelineno-108-20" name="__codelineno-108-20" href="#__codelineno-108-20"></a><span class="w">    </span><span class="c1">// PositionIndirectDate is when indirect position was last reported (UTC).</span>
+<a id="__codelineno-108-21" name="__codelineno-108-21" href="#__codelineno-108-21"></a><span class="w">    </span><span class="nx">PositionIndirectDate</span><span class="w"> </span><span class="o">*</span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="w"> </span><span class="s">`json:"positionIndirectDate,omitempty"`</span>
 <a id="__codelineno-108-22" name="__codelineno-108-22" href="#__codelineno-108-22"></a>
-<a id="__codelineno-108-23" name="__codelineno-108-23" href="#__codelineno-108-23"></a><span class="w">    </span><span class="c1">// SharesOwnedIndirectly is the number of shares owned indirectly.</span>
-<a id="__codelineno-108-24" name="__codelineno-108-24" href="#__codelineno-108-24"></a><span class="w">    </span><span class="nx">SharesOwnedIndirectly</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"sharesOwnedIndirectly"`</span>
-<a id="__codelineno-108-25" name="__codelineno-108-25" href="#__codelineno-108-25"></a><span class="p">}</span>
+<a id="__codelineno-108-23" name="__codelineno-108-23" href="#__codelineno-108-23"></a><span class="w">    </span><span class="c1">// SharesOwnedDirectly is the number of shares owned directly.</span>
+<a id="__codelineno-108-24" name="__codelineno-108-24" href="#__codelineno-108-24"></a><span class="w">    </span><span class="nx">SharesOwnedDirectly</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"sharesOwnedDirectly"`</span>
+<a id="__codelineno-108-25" name="__codelineno-108-25" href="#__codelineno-108-25"></a>
+<a id="__codelineno-108-26" name="__codelineno-108-26" href="#__codelineno-108-26"></a><span class="w">    </span><span class="c1">// SharesOwnedIndirectly is the number of shares owned indirectly.</span>
+<a id="__codelineno-108-27" name="__codelineno-108-27" href="#__codelineno-108-27"></a><span class="w">    </span><span class="nx">SharesOwnedIndirectly</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"sharesOwnedIndirectly"`</span>
+<a id="__codelineno-108-28" name="__codelineno-108-28" href="#__codelineno-108-28"></a><span class="p">}</span>
 </code></pre></div>
 <p><a name="InsiderHolder.TotalShares"></a></p>
 <h3 id="func-insiderholder-totalshares">func (*InsiderHolder) TotalShares</h3>

@@ -3490,7 +3490,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">Ticker</span><span class="p">)</span><span class="w"> </span><span class="nx">Calendar</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">models</span><span class="p">.</span><span class="nx">Calendar</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
 </code></pre></div>
 <p>Calendar returns upcoming calendar events for the ticker.</p>
-<p>This includes dividend dates, earnings dates, and earnings estimates.</p>
+<p>This includes dividend dates, earnings dates, and earnings estimates. All returned dates are in UTC, matching how Yahoo encodes them, so Format("2006-01-02") yields the same calendar day regardless of the machine's local time zone.</p>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>calendar, err := ticker.Calendar()
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>if err != nil {
