@@ -58,6 +58,10 @@ ws, _ := live.New(
 )
 ```
 
+### Reconnection and Lifecycle
+
+If the connection drops, [WebSocket.Listen](<#WebSocket.Listen>) reconnects and resubscribes. A failed attempt is reported to the error handler and retried after the reconnect delay until [WebSocket.Close](<#WebSocket.Close>) is called. Close is terminal: a closed client cannot be reused, so create a new one with [New](<#New>).
+
 ### Configuration Options
 
 - [WithURL](<#WithURL>): Set custom WebSocket URL
@@ -221,7 +225,9 @@ defer ws.Close()
 func (ws *WebSocket) Close() error
 ```
 
-Close closes the WebSocket connection.
+Close closes the WebSocket connection and stops Listen, including any reconnect attempts in progress.
+
+Close is terminal: a closed client cannot be reused, and Connect, Subscribe and Listen return an error afterwards. Create a new client with New to stream again. Calling Close more than once is safe.
 
 <a name="WebSocket.Connect"></a>
 ### func \(\*WebSocket\) Connect
@@ -248,7 +254,7 @@ IsConnected returns true if the WebSocket is connected.
 func (ws *WebSocket) Listen(handler MessageHandler) error
 ```
 
-Listen starts listening for messages and calls the handler for each message. This method blocks until Close\(\) is called or an unrecoverable error occurs.
+Listen starts listening for messages and calls the handler for each message. This method blocks until Close\(\) is called or the initial connection fails. If the connection drops, Listen reconnects and resubscribes; failed attempts are reported to the error handler and retried every reconnect delay until Close\(\) is called, in which case Listen returns nil.
 
 Example:
 

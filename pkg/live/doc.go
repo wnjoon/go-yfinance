@@ -46,6 +46,13 @@
 //	    }),
 //	)
 //
+// # Reconnection and Lifecycle
+//
+// If the connection drops, [WebSocket.Listen] reconnects and resubscribes. A
+// failed attempt is reported to the error handler and retried after the
+// reconnect delay until [WebSocket.Close] is called. Close is terminal: a closed
+// client cannot be reused, so create a new one with [New].
+//
 // # Configuration Options
 //
 //   - [WithURL]: Set custom WebSocket URL
