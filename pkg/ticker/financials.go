@@ -245,6 +245,12 @@ func (t *Ticker) fetchFinancialsWithParams(apiURL string, baseParams url.Values,
 		return t.parseFinancialsResultWithV2(result, prefix, codeToKey), nil
 	}
 
+	// Even when len(types) > financialsChunkKeys (now the case for every
+	// statement) the single request is tried first, as in Python yfinance
+	// 1.9.0: going straight to chunked mode would make every healthy
+	// connection pay 2-3 requests per statement to spare the rare
+	// NAT/proxy that drops the long URL, and the sticky chunked fallback below
+	// already limits that cost to one failed request per Ticker.
 	result, err = t.fetchFinancialsSingle(apiURL, baseParams, types, getter)
 	if err == nil {
 		return t.parseFinancialsResultWithV2(result, prefix, codeToKey), nil
