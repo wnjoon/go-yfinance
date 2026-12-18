@@ -75,7 +75,7 @@ var IncomeStatementKeys = []string{
 	"TaxProvision", "NetIncome", "NetIncomeCommonStockholders",
 	"DilutedEPS", "BasicEPS", "DilutedAverageShares", "BasicAverageShares",
 	"EBITDA", "EBIT", "NormalizedEBITDA", "NormalizedIncome",
-	"ReconciledDepreciation", "ReconciledCostOfRevenue",
+	"ReconciledDepreciation", "ReconciledCostOfRevenue", "DividendPerShare",
 }
 
 // BalanceSheetKeys defines fields for balance sheet.

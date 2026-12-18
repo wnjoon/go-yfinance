@@ -189,7 +189,7 @@ func TestFinancialsChunkedFallbackOnSingleFailure(t *testing.T) {
 		return financialsPayloadForTypes(params.Get("type")), nil
 	}
 
-	stmt, err := tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, getter)
+	stmt, err := tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, nil, getter)
 	if err != nil {
 		t.Fatalf("Expected chunk fallback to recover, got %v", err)
 	}
@@ -229,7 +229,7 @@ func TestFinancialsChunkedFallbackOnInvalidSingleResponse(t *testing.T) {
 				return financialsPayloadForTypes(params.Get("type")), nil
 			}
 
-			stmt, err := tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, getter)
+			stmt, err := tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, nil, getter)
 			if err != nil {
 				t.Fatalf("Expected chunk fallback to recover from invalid response, got %v", err)
 			}
@@ -259,7 +259,7 @@ func TestFinancialsChunkedStickySkipsSingleRequest(t *testing.T) {
 		return financialsPayloadForTypes(params.Get("type")), nil
 	}
 
-	_, err = tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, getter)
+	_, err = tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, nil, getter)
 	if err != nil {
 		t.Fatalf("Expected sticky chunked request to succeed, got %v", err)
 	}
@@ -281,7 +281,7 @@ func TestFinancialsChunkedFallbackRollbackOnChunkFailure(t *testing.T) {
 		return "", fmt.Errorf("timeout")
 	}
 
-	_, err = tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, getter)
+	_, err = tkr.fetchFinancialsWithParams("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", []string{"TotalAssets", "TotalDebt"}, nil, getter)
 	if err == nil {
 		t.Fatal("Expected error when chunk fallback also fails")
 	}
@@ -307,7 +307,7 @@ func TestFinancialsChunkSize(t *testing.T) {
 		return financialsPayloadForTypes(params.Get("type")), nil
 	}
 
-	_, err = tkr.fetchFinancialsChunked("https://example.test/timeseries/MSFT", financialsTestParams(), "annual", keys, getter)
+	_, err = tkr.fetchFinancialsChunked("https://example.test/timeseries/MSFT", financialsTestParams(), prefixedFinancialKeys("annual", keys), getter)
 	if err != nil {
 		t.Fatalf("Expected chunked fetch to succeed, got %v", err)
 	}

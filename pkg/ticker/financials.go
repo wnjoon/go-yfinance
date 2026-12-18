@@ -17,10 +17,51 @@ import (
 type financialsCache struct {
 	incomeAnnual      *models.FinancialStatement
 	incomeQuarterly   *models.FinancialStatement
+	incomeTrailing    *models.FinancialStatement
 	balanceAnnual     *models.FinancialStatement
 	balanceQuarterly  *models.FinancialStatement
+	balanceTrailing   *models.FinancialStatement
 	cashFlowAnnual    *models.FinancialStatement
 	cashFlowQuarterly *models.FinancialStatement
+	cashFlowTrailing  *models.FinancialStatement
+}
+
+// incomeSlot returns the cache slot for the income statement of freq, or nil
+// for an unknown frequency.
+func (c *financialsCache) incomeSlot(freq string) **models.FinancialStatement {
+	switch freq {
+	case "annual":
+		return &c.incomeAnnual
+	case "quarterly":
+		return &c.incomeQuarterly
+	case "trailing":
+		return &c.incomeTrailing
+	}
+	return nil
+}
+
+func (c *financialsCache) balanceSlot(freq string) **models.FinancialStatement {
+	switch freq {
+	case "annual":
+		return &c.balanceAnnual
+	case "quarterly":
+		return &c.balanceQuarterly
+	case "trailing":
+		return &c.balanceTrailing
+	}
+	return nil
+}
+
+func (c *financialsCache) cashFlowSlot(freq string) **models.FinancialStatement {
+	switch freq {
+	case "annual":
+		return &c.cashFlowAnnual
+	case "quarterly":
+		return &c.cashFlowQuarterly
+	case "trailing":
+		return &c.cashFlowTrailing
+	}
+	return nil
 }
 
 const financialsChunkKeys = 60
@@ -30,7 +71,7 @@ type financialsPayloadGetter func(apiURL string, params url.Values) (string, err
 // IncomeStatement returns the income statement data.
 //
 // Parameters:
-//   - freq: "annual", "yearly", or "quarterly" (default: "annual")
+//   - freq: "annual", "yearly", "quarterly", or "trailing" (default: "annual")
 //
 // Note: "yearly" is accepted as an alias for "annual" for Python yfinance compatibility.
 //
@@ -48,11 +89,8 @@ func (t *Ticker) IncomeStatement(freq string) (*models.FinancialStatement, error
 
 	// Check cache
 	if t.financialsCache != nil {
-		if freq == "annual" && t.financialsCache.incomeAnnual != nil {
-			return t.financialsCache.incomeAnnual, nil
-		}
-		if freq == "quarterly" && t.financialsCache.incomeQuarterly != nil {
-			return t.financialsCache.incomeQuarterly, nil
+		if slot := t.financialsCache.incomeSlot(freq); slot != nil && *slot != nil {
+			return *slot, nil
 		}
 	}
 
@@ -63,10 +101,8 @@ func (t *Ticker) IncomeStatement(freq string) (*models.FinancialStatement, error
 
 	// Cache result
 	t.initFinancialsCache()
-	if freq == "annual" {
-		t.financialsCache.incomeAnnual = stmt
-	} else {
-		t.financialsCache.incomeQuarterly = stmt
+	if slot := t.financialsCache.incomeSlot(freq); slot != nil {
+		*slot = stmt
 	}
 
 	return stmt, nil
@@ -75,7 +111,7 @@ func (t *Ticker) IncomeStatement(freq string) (*models.FinancialStatement, error
 // BalanceSheet returns the balance sheet data.
 //
 // Parameters:
-//   - freq: "annual", "yearly", or "quarterly" (default: "annual")
+//   - freq: "annual", "yearly", "quarterly", or "trailing" (default: "annual")
 //
 // Note: "yearly" is accepted as an alias for "annual" for Python yfinance compatibility.
 //
@@ -93,11 +129,8 @@ func (t *Ticker) BalanceSheet(freq string) (*models.FinancialStatement, error) {
 
 	// Check cache
 	if t.financialsCache != nil {
-		if freq == "annual" && t.financialsCache.balanceAnnual != nil {
-			return t.financialsCache.balanceAnnual, nil
-		}
-		if freq == "quarterly" && t.financialsCache.balanceQuarterly != nil {
-			return t.financialsCache.balanceQuarterly, nil
+		if slot := t.financialsCache.balanceSlot(freq); slot != nil && *slot != nil {
+			return *slot, nil
 		}
 	}
 
@@ -108,10 +141,8 @@ func (t *Ticker) BalanceSheet(freq string) (*models.FinancialStatement, error) {
 
 	// Cache result
 	t.initFinancialsCache()
-	if freq == "annual" {
-		t.financialsCache.balanceAnnual = stmt
-	} else {
-		t.financialsCache.balanceQuarterly = stmt
+	if slot := t.financialsCache.balanceSlot(freq); slot != nil {
+		*slot = stmt
 	}
 
 	return stmt, nil
@@ -120,7 +151,7 @@ func (t *Ticker) BalanceSheet(freq string) (*models.FinancialStatement, error) {
 // CashFlow returns the cash flow statement data.
 //
 // Parameters:
-//   - freq: "annual", "yearly", or "quarterly" (default: "annual")
+//   - freq: "annual", "yearly", "quarterly", or "trailing" (default: "annual")
 //
 // Note: "yearly" is accepted as an alias for "annual" for Python yfinance compatibility.
 //
@@ -138,11 +169,8 @@ func (t *Ticker) CashFlow(freq string) (*models.FinancialStatement, error) {
 
 	// Check cache
 	if t.financialsCache != nil {
-		if freq == "annual" && t.financialsCache.cashFlowAnnual != nil {
-			return t.financialsCache.cashFlowAnnual, nil
-		}
-		if freq == "quarterly" && t.financialsCache.cashFlowQuarterly != nil {
-			return t.financialsCache.cashFlowQuarterly, nil
+		if slot := t.financialsCache.cashFlowSlot(freq); slot != nil && *slot != nil {
+			return *slot, nil
 		}
 	}
 
@@ -153,10 +181,8 @@ func (t *Ticker) CashFlow(freq string) (*models.FinancialStatement, error) {
 
 	// Cache result
 	t.initFinancialsCache()
-	if freq == "annual" {
-		t.financialsCache.cashFlowAnnual = stmt
-	} else {
-		t.financialsCache.cashFlowQuarterly = stmt
+	if slot := t.financialsCache.cashFlowSlot(freq); slot != nil {
+		*slot = stmt
 	}
 
 	return stmt, nil
@@ -198,33 +224,88 @@ func (t *Ticker) fetchFinancialsWithGetter(statementType, freq string, getter fi
 	if err != nil {
 		return nil, err
 	}
-	return t.fetchFinancialsWithParams(apiURL, baseParams, prefix, keys, getter)
+	return t.fetchFinancialsWithParams(apiURL, baseParams, prefix, keys, financialsV2Keys(statementType), getter)
 }
 
-func (t *Ticker) fetchFinancialsWithParams(apiURL string, baseParams url.Values, prefix string, keys []string, getter financialsPayloadGetter) (*models.FinancialStatement, error) {
+// fetchFinancialsWithParams requests the legacy keys plus the dataIdV2 codes
+// of v2Keys (legacy key -> code) in the same request set. The v2 results only
+// fill statement rows that are missing from the legacy results.
+func (t *Ticker) fetchFinancialsWithParams(apiURL string, baseParams url.Values, prefix string, keys []string, v2Keys map[string]string, getter financialsPayloadGetter) (*models.FinancialStatement, error) {
+	codeToKey := financialsV2CodeToKey(prefix, v2Keys)
+	types := financialsRequestTypes(prefix, keys, codeToKey)
+
 	var result []interface{}
 	var err error
 	if t.financialsChunkedEnabled() {
-		result, err = t.fetchFinancialsChunked(apiURL, baseParams, prefix, keys, getter)
+		result, err = t.fetchFinancialsChunked(apiURL, baseParams, types, getter)
 		if err != nil {
 			t.setFinancialsChunked(false)
 			return nil, err
 		}
-		return t.parseFinancialsResult(result, prefix), nil
+		return t.parseFinancialsResultWithV2(result, prefix, codeToKey), nil
 	}
 
-	result, err = t.fetchFinancialsSingle(apiURL, baseParams, prefix, keys, getter)
+	result, err = t.fetchFinancialsSingle(apiURL, baseParams, types, getter)
 	if err == nil {
-		return t.parseFinancialsResult(result, prefix), nil
+		return t.parseFinancialsResultWithV2(result, prefix, codeToKey), nil
 	}
 
 	t.setFinancialsChunked(true)
-	result, chunkErr := t.fetchFinancialsChunked(apiURL, baseParams, prefix, keys, getter)
+	result, chunkErr := t.fetchFinancialsChunked(apiURL, baseParams, types, getter)
 	if chunkErr != nil {
 		t.setFinancialsChunked(false)
 		return nil, chunkErr
 	}
-	return t.parseFinancialsResult(result, prefix), nil
+	return t.parseFinancialsResultWithV2(result, prefix, codeToKey), nil
+}
+
+// financialsV2Suffix maps the legacy timescale prefix to the dataIdV2 period suffix.
+var financialsV2Suffix = map[string]string{"annual": "12M", "quarterly": "3M", "trailing": "TTM"}
+
+// financialsV2FallbackKeys maps legacy income statement keys to the dataIdV2
+// codes Yahoo still serves when the legacy row comes back empty
+// (Python yfinance 1.9.0 fundamentals_v2_fallback_keys["financials"]).
+var financialsV2FallbackKeys = map[string]string{
+	"TotalRevenue":         "EQ2CG",
+	"DilutedEPS":           "EQ4P8",
+	"BasicEPS":             "EQBQ4",
+	"DilutedAverageShares": "EQAFC",
+	"BasicAverageShares":   "EQEZO",
+	"DividendPerShare":     "EQNN0",
+}
+
+// financialsV2Keys returns the dataIdV2 fallback map for a statement type
+// (only the income statement has one).
+func financialsV2Keys(statementType string) map[string]string {
+	if statementType == "income" {
+		return financialsV2FallbackKeys
+	}
+	return nil
+}
+
+// financialsV2CodeToKey returns "<code>_<suffix>" -> legacy key for a timescale prefix.
+func financialsV2CodeToKey(prefix string, v2Keys map[string]string) map[string]string {
+	suffix, ok := financialsV2Suffix[prefix]
+	if !ok || len(v2Keys) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(v2Keys))
+	for key, code := range v2Keys {
+		out[code+"_"+suffix] = key
+	}
+	return out
+}
+
+// financialsRequestTypes returns the prefixed legacy types followed by the
+// dataIdV2 types in a stable order.
+func financialsRequestTypes(prefix string, keys []string, codeToKey map[string]string) []string {
+	types := prefixedFinancialKeys(prefix, keys)
+	v2Types := make([]string, 0, len(codeToKey))
+	for code := range codeToKey {
+		v2Types = append(v2Types, code)
+	}
+	sort.Strings(v2Types)
+	return append(types, v2Types...)
 }
 
 func financialKeysAndPrefix(statementType, freq string) ([]string, string, error) {
@@ -267,9 +348,9 @@ func (t *Ticker) financialsBaseParams() (url.Values, error) {
 	return params, nil
 }
 
-func (t *Ticker) fetchFinancialsSingle(apiURL string, baseParams url.Values, prefix string, keys []string, getter financialsPayloadGetter) ([]interface{}, error) {
+func (t *Ticker) fetchFinancialsSingle(apiURL string, baseParams url.Values, types []string, getter financialsPayloadGetter) ([]interface{}, error) {
 	params := cloneURLValues(baseParams)
-	params.Set("type", strings.Join(prefixedFinancialKeys(prefix, keys), ","))
+	params.Set("type", strings.Join(types, ","))
 
 	body, err := getter(apiURL, params)
 	if err != nil {
@@ -278,16 +359,16 @@ func (t *Ticker) fetchFinancialsSingle(apiURL string, baseParams url.Values, pre
 	return financialsResultItems(body)
 }
 
-func (t *Ticker) fetchFinancialsChunked(apiURL string, baseParams url.Values, prefix string, keys []string, getter financialsPayloadGetter) ([]interface{}, error) {
-	result := make([]interface{}, 0, len(keys))
-	for i := 0; i < len(keys); i += financialsChunkKeys {
+func (t *Ticker) fetchFinancialsChunked(apiURL string, baseParams url.Values, types []string, getter financialsPayloadGetter) ([]interface{}, error) {
+	result := make([]interface{}, 0, len(types))
+	for i := 0; i < len(types); i += financialsChunkKeys {
 		end := i + financialsChunkKeys
-		if end > len(keys) {
-			end = len(keys)
+		if end > len(types) {
+			end = len(types)
 		}
 
 		params := cloneURLValues(baseParams)
-		params.Set("type", strings.Join(prefixedFinancialKeys(prefix, keys[i:end]), ","))
+		params.Set("type", strings.Join(types[i:end], ","))
 		body, err := getter(apiURL, params)
 		if err != nil {
 			return nil, err
@@ -353,7 +434,130 @@ func financialsResultItems(body string) ([]interface{}, error) {
 	return result, nil
 }
 
-func (t *Ticker) parseFinancialsResult(result []interface{}, prefix string) *models.FinancialStatement {
+// parseFinancialsResultWithV2 parses the legacy results and then fills the
+// keys missing from them using the dataIdV2 results (codeToKey: code type ->
+// legacy key). Legacy data always wins.
+func (t *Ticker) parseFinancialsResultWithV2(result []interface{}, prefix string, codeToKey map[string]string) *models.FinancialStatement {
+	legacy := make([]interface{}, 0, len(result))
+	var v2 []map[string]interface{}
+	for _, item := range result {
+		itemMap, ok := item.(map[string]interface{})
+		if ok && isFinancialsV2Item(itemMap, codeToKey) {
+			v2 = append(v2, itemMap)
+			continue
+		}
+		legacy = append(legacy, item)
+	}
+
+	stmt, allDates := t.parseFinancialsResultDates(legacy, prefix)
+	fillFinancialsFromV2(stmt, allDates, v2, codeToKey)
+	finalizeFinancialsDates(stmt, allDates)
+	return stmt
+}
+
+// isFinancialsV2Item reports whether a timeseries result entry belongs to a
+// dataIdV2 code, by meta.type or by the presence of the code key.
+func isFinancialsV2Item(item map[string]interface{}, codeToKey map[string]string) bool {
+	if len(codeToKey) == 0 {
+		return false
+	}
+	if meta, ok := item["meta"].(map[string]interface{}); ok {
+		if types, ok := meta["type"].([]interface{}); ok && len(types) > 0 {
+			if name, ok := types[0].(string); ok {
+				if _, isV2 := codeToKey[name]; isV2 {
+					return true
+				}
+			}
+		}
+	}
+	for code := range codeToKey {
+		if _, ok := item[code]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// fillFinancialsFromV2 adds rows for keys that the legacy results left empty.
+func fillFinancialsFromV2(stmt *models.FinancialStatement, allDates map[time.Time]bool, v2 []map[string]interface{}, codeToKey map[string]string) {
+	for _, item := range v2 {
+		for code, key := range codeToKey {
+			if _, exists := stmt.Data[key]; exists {
+				continue
+			}
+			points, _ := item[code].([]interface{})
+			items := make([]models.FinancialItem, 0, len(points))
+			for _, dp := range points {
+				fi, ok := parseFinancialV2Item(dp)
+				if !ok {
+					continue
+				}
+				items = append(items, fi)
+			}
+			if len(items) == 0 {
+				continue
+			}
+			sort.Slice(items, func(i, j int) bool { return items[i].AsOfDate.Before(items[j].AsOfDate) })
+			for _, fi := range items {
+				allDates[fi.AsOfDate] = true
+				if stmt.Currency == "" && fi.CurrencyCode != "" {
+					stmt.Currency = fi.CurrencyCode
+				}
+			}
+			stmt.Data[key] = items
+		}
+	}
+}
+
+// parseFinancialV2Item parses a dataIdV2 point. Unlike legacy rows, a point
+// is kept only when its value object carries a real "raw" number, so a missing
+// value never becomes a fake zero.
+func parseFinancialV2Item(dp interface{}) (models.FinancialItem, bool) {
+	dpMap, ok := dp.(map[string]interface{})
+	if !ok {
+		return models.FinancialItem{}, false
+	}
+	date, err := time.Parse("2006-01-02", stringValue(dpMap["asOfDate"]))
+	if err != nil {
+		return models.FinancialItem{}, false
+	}
+
+	// Legacy rows use reportedValue; the codes return restatedValue.
+	value, _ := dpMap["reportedValue"].(map[string]interface{})
+	if len(value) == 0 {
+		value, _ = dpMap["restatedValue"].(map[string]interface{})
+	}
+	raw, ok := value["raw"].(float64)
+	if !ok {
+		return models.FinancialItem{}, false
+	}
+	fmtValue, _ := value["fmt"].(string)
+	return models.FinancialItem{
+		AsOfDate:     date,
+		CurrencyCode: stringValue(dpMap["currencyCode"]),
+		PeriodType:   stringValue(dpMap["periodType"]),
+		Value:        raw,
+		Formatted:    fmtValue,
+	}, true
+}
+
+func stringValue(v interface{}) string {
+	s, _ := v.(string)
+	return s
+}
+
+func finalizeFinancialsDates(stmt *models.FinancialStatement, allDates map[time.Time]bool) {
+	dates := make([]time.Time, 0, len(allDates))
+	for d := range allDates {
+		dates = append(dates, d)
+	}
+	sort.Slice(dates, func(i, j int) bool {
+		return dates[i].Before(dates[j])
+	})
+	stmt.Dates = dates
+}
+
+func (t *Ticker) parseFinancialsResultDates(result []interface{}, prefix string) (*models.FinancialStatement, map[time.Time]bool) {
 	stmt := models.NewFinancialStatement()
 	allDates := make(map[time.Time]bool)
 
@@ -392,17 +596,7 @@ func (t *Ticker) parseFinancialsResult(result []interface{}, prefix string) *mod
 		}
 	}
 
-	// Build sorted dates list
-	dates := make([]time.Time, 0, len(allDates))
-	for d := range allDates {
-		dates = append(dates, d)
-	}
-	sort.Slice(dates, func(i, j int) bool {
-		return dates[i].Before(dates[j])
-	})
-	stmt.Dates = dates
-
-	return stmt
+	return stmt, allDates
 }
 
 func (t *Ticker) financialsChunkedEnabled() bool {
