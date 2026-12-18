@@ -217,6 +217,7 @@ var QuoteSummaryModules = []string{
 	"defaultKeyStatistics",
 	"financialData",
 	"calendarEvents",
+	"corporateActions",
 	"secFilings",
 	"upgradeDowngradeHistory",
 	"institutionOwnership",
