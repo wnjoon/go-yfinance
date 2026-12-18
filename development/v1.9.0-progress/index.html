@@ -1688,6 +1688,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#known-remaining-gaps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2176,6 +2187,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#known-remaining-gaps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2338,7 +2360,7 @@ As in v1.8.0, each work item was developed on its own branch and merged to
 </tr>
 <tr>
 <td>10</td>
-<td>this release PR</td>
+<td><a href="https://github.com/wnjoon/go-yfinance/pull/40">#40</a></td>
 <td><code>release/v1.9.0</code></td>
 <td>Parity audit, release notes, docs</td>
 </tr>
@@ -2626,10 +2648,49 @@ workflows passed):</p>
 <li>[x] <code>make docs-build</code></li>
 <li>[x] <code>git diff --check</code></li>
 <li>[x] Local commands match <code>.github/workflows/test.yml</code> and <code>.github/workflows/docs.yml</code></li>
-<li>[ ] Push, verify the release PR is mergeable, require remote test/lint success</li>
-<li>[ ] Merge to <code>main</code>, wait for final-main Tests and docs workflows, then create
+<li>[x] Push, verify the release PR is mergeable, require remote test/lint success</li>
+<li>[x] Merge to <code>main</code>, wait for final-main Tests and docs workflows, then create
   annotated <code>v1.9.0</code> on the merge commit</li>
 </ul>
+<h2 id="release-record">Release Record</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Release PR</td>
+<td><a href="https://github.com/wnjoon/go-yfinance/pull/40">#40</a>: remote test and lint passed, merged as <code>77c2409</code></td>
+</tr>
+<tr>
+<td>Final-main docs workflow</td>
+<td><code>Generate Documentation &amp; Deploy Site</code> succeeded on <code>77c2409</code> (run 50254067638)</td>
+</tr>
+<tr>
+<td>Final-main Tests</td>
+<td>Succeeded on <code>77c2409</code> on the first attempt (run 50254067671)</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>Annotated <code>v1.9.0</code> created on <code>77c24093309fbc88ffabab524a11f332cc502130</code> after both final-main workflows passed; no local or remote tag collision</td>
+</tr>
+<tr>
+<td>GitHub release</td>
+<td><a href="https://github.com/wnjoon/go-yfinance/releases/tag/v1.9.0">v1.9.0</a>, published from <code>RELEASE_NOTES_v1.9.0.md</code> and marked Latest</td>
+</tr>
+<tr>
+<td>Go module proxy</td>
+<td><code>GOPROXY=https://proxy.golang.org go list -m github.com/wnjoon/go-yfinance@v1.9.0</code> resolves</td>
+</tr>
+<tr>
+<td>Tracking issue</td>
+<td><a href="https://github.com/wnjoon/go-yfinance/issues/30">#30</a> closed by #40</td>
+</tr>
+</tbody>
+</table>
 <h2 id="known-remaining-gaps">Known Remaining Gaps</h2>
 <p>Carried over from v1.8.0 (none is a 1.9.0 upstream change): dividend currency
 conversion, FixZeroes partial-cell repair, null-row drop order without
