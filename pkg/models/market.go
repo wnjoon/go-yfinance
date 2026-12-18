@@ -40,7 +40,8 @@ type MarketStatus struct {
 
 // MarketTimezone represents timezone information for a market.
 type MarketTimezone struct {
-	// GMTOffset is the GMT offset in milliseconds.
+	// GMTOffset is the offset from GMT in seconds (e.g. -18000 for EST, UTC-5).
+	// Yahoo sends it as a JSON string; it is parsed to a number.
 	GMTOffset int64 `json:"gmtoffset,omitempty"`
 
 	// Short is the short timezone name (e.g., "EST", "PST").
