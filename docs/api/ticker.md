@@ -104,6 +104,7 @@ All Ticker methods are safe for concurrent use from multiple goroutines.
   - [func \(t \*Ticker\) EPSRevisionsWithMethodology\(methodology models.EPSMethodology\) \(\[\]models.EPSRevision, error\)](<#Ticker.EPSRevisionsWithMethodology>)
   - [func \(t \*Ticker\) EPSTrend\(\) \(\[\]models.EPSTrend, error\)](<#Ticker.EPSTrend>)
   - [func \(t \*Ticker\) EPSTrendWithMethodology\(methodology models.EPSMethodology\) \(\[\]models.EPSTrend, error\)](<#Ticker.EPSTrendWithMethodology>)
+  - [func \(t \*Ticker\) Earnings\(\) \(\*models.Earnings, error\)](<#Ticker.Earnings>)
   - [func \(t \*Ticker\) EarningsEstimate\(\) \(\[\]models.EarningsEstimate, error\)](<#Ticker.EarningsEstimate>)
   - [func \(t \*Ticker\) EarningsEstimateWithMethodology\(methodology models.EPSMethodology\) \(\[\]models.EarningsEstimate, error\)](<#Ticker.EarningsEstimateWithMethodology>)
   - [func \(t \*Ticker\) EarningsEstimates\(\) \(\[\]models.EarningsEstimate, error\)](<#Ticker.EarningsEstimates>)
@@ -362,6 +363,31 @@ func (t *Ticker) EPSTrendWithMethodology(methodology models.EPSMethodology) ([]m
 EPSTrendWithMethodology returns EPS trend data using the given EPS methodology. This matches Python yfinance's ticker.get\_eps\_trend\(methodology=...\).
 
 See [Ticker.EarningsEstimateWithMethodology](<#Ticker.EarningsEstimateWithMethodology>) for methodology handling.
+
+<a name="Ticker.Earnings"></a>
+### func \(\*Ticker\) Earnings
+
+```go
+func (t *Ticker) Earnings() (*models.Earnings, error)
+```
+
+Earnings returns yearly and quarterly revenue and earnings history from the quoteSummary "earnings" module, plus the financial currency \(default "USD"\).
+
+A missing module or an empty chart yields an empty result \(non\-nil slices\) rather than an error. HTTP and parse failures are returned as errors, like the other quoteSummary based methods. The result is cached per Ticker until ClearCache is called; the returned value is a copy that callers may modify.
+
+Example:
+
+```
+e, err := ticker.Earnings()
+if err != nil {
+    log.Fatal(err)
+}
+for _, q := range e.Quarterly {
+    if q.Earnings != nil {
+        fmt.Printf("%s: %.0f %s\n", q.Quarter, *q.Earnings, e.FinancialCurrency)
+    }
+}
+```
 
 <a name="Ticker.EarningsEstimate"></a>
 ### func \(\*Ticker\) EarningsEstimate
