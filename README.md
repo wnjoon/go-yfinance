@@ -11,7 +11,7 @@ This project is a Go implementation based on the logic of yfinance. It aims to p
 ## Features
 
 - **TLS Fingerprint Spoofing**: Uses CycleTLS to bypass Yahoo's bot detection with Chrome JA3 fingerprint
-- **Python yfinance v1.8.0 Parity**: News via Yahoo's GraphQL API, GAAP/Normalized EPS methodology, parallel `Tickers.Info`/`Calendar`, a working crumb-authenticated screener, and price repair that matches upstream on a Python-generated differential corpus (level shifts, split volume checks, repair-before-adjust History pipeline)
+- **Python yfinance v1.9.0 Parity**: Financials rows filled from Yahoo's dataIdV2 codes and the full upstream statement key lists, new `Ticker.Earnings`/`CorporateActions`/`TopAnalysts`, UTC calendar/holder/option dates, a WebSocket that keeps reconnecting until `Close`, and the CHIA MIC; plus v1.8.0's GraphQL news, GAAP/Normalized EPS, parallel `Tickers.Info`/`Calendar`, crumb-authenticated screener and upstream-matching price repair
 - **Go Safety Baseline**: Hardened authentication, overflow-safe live protobuf decoding, race-safe WebSocket shutdown, immutable ticker cache results, and complete CycleTLS cookie preservation
 - **Automatic Authentication**: Cookie/Crumb management with CSRF fallback for EU users
 - **Thread-Safe**: Concurrent-safe client and configuration
@@ -20,7 +20,7 @@ This project is a Go implementation based on the logic of yfinance. It aims to p
 ## Installation
 
 ```bash
-go get github.com/wnjoon/go-yfinance@v1.8.0
+go get github.com/wnjoon/go-yfinance@v1.9.0
 ```
 
 ## Quick Start
