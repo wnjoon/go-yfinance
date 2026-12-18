@@ -34,6 +34,7 @@ type Ticker struct {
 	chartBodyFetcher      func(url.Values) (string, error) // test seam for chart requests
 	clock                 func() time.Time                 // test seam for repair's clock
 	optionsCache          *optionsCache
+	optionsFetcher        func(dateParam string) (*models.OptionChainResponse, error) // test seam for option requests
 	financialsCache       *financialsCache
 	financialsChunked     bool
 	analysisCache         *analysisCache
