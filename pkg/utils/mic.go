@@ -26,7 +26,8 @@ var MICToYahooSuffix = map[string]string{
 
 	// Australia
 	"XASX": "AX", // Australian Securities Exchange
-	"XAUS": "XA", // National Stock Exchange of Australia
+	"CHIA": "XA", // Cboe Australia (formerly Chi-X Australia); Yahoo suffix XA
+	"XAUS": "XA", // Legacy alias for CHIA (previously mislabeled NSX); kept for compatibility
 
 	// Belgium
 	"XBRU": "BR", // Euronext Brussels
@@ -202,22 +203,48 @@ var MICToYahooSuffix = map[string]string{
 	"XSTC": "VN", // Ho Chi Minh Stock Exchange
 }
 
+// legacyMICAliases lists MIC codes that are kept in MICToYahooSuffix only for
+// backward compatibility. When several MICs share a Yahoo suffix, an alias never
+// wins the reverse (suffix to MIC) mapping.
+var legacyMICAliases = map[string]bool{
+	"XAUS": true, // legacy alias for CHIA
+}
+
 // YahooSuffixToMIC is the reverse mapping from Yahoo Finance suffix to MIC code.
-// Note: Some Yahoo suffixes may map to multiple MIC codes. In such cases,
-// the primary/most common exchange is used.
+//
+// Several MICs can share one Yahoo suffix. The reverse mapping is deterministic
+// and chosen by this priority rule: a non-legacy MIC beats a legacy alias, and
+// among equals the alphabetically smallest MIC wins. For example both CHIA and
+// the legacy alias XAUS map to "XA", so GetMIC("XA") returns "CHIA".
 var YahooSuffixToMIC map[string]string
 
 func init() {
-	// Build reverse mapping
-	YahooSuffixToMIC = make(map[string]string)
-	for mic, suffix := range MICToYahooSuffix {
-		if suffix != "" {
-			// For duplicates, keep the first one (or could implement priority)
-			if _, exists := YahooSuffixToMIC[suffix]; !exists {
-				YahooSuffixToMIC[suffix] = mic
-			}
+	YahooSuffixToMIC = buildYahooSuffixToMIC(MICToYahooSuffix)
+}
+
+// buildYahooSuffixToMIC inverts a MIC to suffix map using the priority rule
+// documented on YahooSuffixToMIC, independent of map iteration order.
+func buildYahooSuffixToMIC(forward map[string]string) map[string]string {
+	reverse := make(map[string]string, len(forward))
+	for mic, suffix := range forward {
+		if suffix == "" {
+			continue
+		}
+		if current, exists := reverse[suffix]; !exists || micPreferred(mic, current) {
+			reverse[suffix] = mic
 		}
 	}
+	return reverse
+}
+
+// micPreferred reports whether candidate should replace current as the
+// reverse-mapping MIC for a shared suffix.
+func micPreferred(candidate, current string) bool {
+	candLegacy, curLegacy := legacyMICAliases[candidate], legacyMICAliases[current]
+	if candLegacy != curLegacy {
+		return !candLegacy
+	}
+	return candidate < current
 }
 
 // GetYahooSuffix returns the Yahoo Finance ticker suffix for a given MIC code.

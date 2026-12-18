@@ -132,7 +132,7 @@ suffixes := utils.AllYahooSuffixes()
 | XKRX | KS | Korea Exchange |
 | KQKS | KQ | KOSDAQ |
 | XASX | AX | Australian Securities Exchange |
-| XAUS | XA | National Stock Exchange of Australia |
+| CHIA | XA | Cboe Australia (legacy alias: XAUS) |
 | XNZE | NZ | New Zealand Stock Exchange |
 | XSES | SI | Singapore Exchange |
 | XKLS | KL | Bursa Malaysia |

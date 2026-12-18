@@ -19,6 +19,8 @@ func TestGetYahooSuffix(t *testing.T) {
 		{"XPAR", "PA"},  // Paris
 		{"XETR", "DE"},  // XETRA Germany
 		{"XSAU", "SR"},  // Saudi Arabia
+		{"CHIA", "XA"},  // Cboe Australia
+		{"XAUS", "XA"},  // legacy alias for CHIA
 		{"INVALID", ""}, // Unknown MIC
 	}
 
@@ -45,6 +47,7 @@ func TestGetMIC(t *testing.T) {
 		{"PA", "XPAR"}, // Paris
 		{"DE", "XETR"}, // Germany
 		{"SR", "XSAU"}, // Saudi Arabia
+		{"XA", "CHIA"}, // ISO MIC wins over the legacy XAUS alias
 		{"ZZ", ""},     // Unknown suffix
 	}
 
@@ -247,5 +250,41 @@ func TestRoundTrip(t *testing.T) {
 				t.Errorf("Round-trip suffix mismatch: got %q, want %q", parsedSuffix, expectedSuffix)
 			}
 		})
+	}
+}
+
+func TestYahooSuffixToMICDeterministicPriority(t *testing.T) {
+	// A non-legacy MIC beats a legacy alias; otherwise the smallest MIC wins.
+	forward := map[string]string{
+		"XAUS": "XA", "CHIA": "XA", // alias vs primary
+		"ZZZZ": "QQ", "AAAA": "QQ", "MMMM": "QQ", // equals: smallest wins
+		"XNYS": "", // no suffix: skipped
+	}
+	for i := 0; i < 200; i++ {
+		got := buildYahooSuffixToMIC(forward)
+		if got["XA"] != "CHIA" || got["QQ"] != "AAAA" || len(got) != 2 {
+			t.Fatalf("iteration %d: %v", i, got)
+		}
+	}
+	if got := GetMIC("XA"); got != "CHIA" {
+		t.Errorf("GetMIC(XA) = %q, want CHIA", got)
+	}
+}
+
+func TestMICSuffixesWithoutSharedSuffixRoundTrip(t *testing.T) {
+	// Every suffix must resolve to a MIC that maps back to it, and any
+	// MIC sharing a suffix with another must be a registered legacy alias
+	// unless it is the winner.
+	for mic, suffix := range MICToYahooSuffix {
+		if suffix == "" {
+			continue
+		}
+		winner := GetMIC(suffix)
+		if MICToYahooSuffix[winner] != suffix {
+			t.Errorf("GetMIC(%q) = %q does not map back", suffix, winner)
+		}
+		if mic != winner && !legacyMICAliases[mic] {
+			t.Errorf("MIC %q shares suffix %q with %q but is not a registered legacy alias", mic, suffix, winner)
+		}
 	}
 }

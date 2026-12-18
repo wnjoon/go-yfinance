@@ -125,6 +125,7 @@ var MICToYahooSuffix = map[string]string{
     "XVIE": "VI",
 
     "XASX": "AX",
+    "CHIA": "XA",
     "XAUS": "XA",
 
     "XBRU": "BR",
@@ -251,7 +252,9 @@ var MICToYahooSuffix = map[string]string{
 }
 ```
 
-<a name="YahooSuffixToMIC"></a>YahooSuffixToMIC is the reverse mapping from Yahoo Finance suffix to MIC code. Note: Some Yahoo suffixes may map to multiple MIC codes. In such cases, the primary/most common exchange is used.
+<a name="YahooSuffixToMIC"></a>YahooSuffixToMIC is the reverse mapping from Yahoo Finance suffix to MIC code.
+
+Several MICs can share one Yahoo suffix. The reverse mapping is deterministic and chosen by this priority rule: a non\-legacy MIC beats a legacy alias, and among equals the alphabetically smallest MIC wins. For example both CHIA and the legacy alias XAUS map to "XA", so GetMIC\("XA"\) returns "CHIA".
 
 ```go
 var YahooSuffixToMIC map[string]string

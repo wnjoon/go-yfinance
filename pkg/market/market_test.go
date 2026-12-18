@@ -1,7 +1,9 @@
 package market
 
 import (
+	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/wnjoon/go-yfinance/pkg/models"
 )
@@ -191,6 +193,13 @@ func TestHelperFunctions(t *testing.T) {
 	if got := getInt64(m, "float"); got != 3 {
 		t.Errorf("getInt64 for float expected 3, got %d", got)
 	}
+
+	// Yahoo sends some numbers (gmtoffset) as JSON strings.
+	for in, want := range map[string]int64{"-18000": -18000, "3600": 3600, " 19800 ": 19800, "-18000.0": -18000, "": 0, "abc": 0} {
+		if got := getInt64(map[string]interface{}{"k": in}, "k"); got != want {
+			t.Errorf("getInt64(%q) = %d, want %d", in, got, want)
+		}
+	}
 }
 
 func TestClearCache(t *testing.T) {
@@ -336,7 +345,7 @@ func TestStatusIntegration(t *testing.T) {
 		t.Logf("Close: %s", status.Close.Format("2006-01-02 15:04:05 MST"))
 	}
 	if status.Timezone != nil {
-		t.Logf("Timezone: %s (GMT%+d)", status.Timezone.Short, status.Timezone.GMTOffset/3600000)
+		t.Logf("Timezone: %s (GMT%+d, offset %ds)", status.Timezone.Short, status.Timezone.GMTOffset/3600, status.Timezone.GMTOffset)
 	}
 }
 
@@ -459,4 +468,46 @@ func TestCacheIntegration(t *testing.T) {
 	}
 
 	t.Logf("Results: first=%d, cached=%d, after_clear=%d", len(summary1), len(summary2), len(summary3))
+}
+
+// statusPayload is the shape of Yahoo's markettime response (captured live):
+// gmtoffset is a JSON string holding seconds, open/close end in "Z".
+const statusPayload = `{"finance":{"marketTimes":[{"marketTime":[{
+	"id":"us","status":"closed","time":"2026-11-09T15:00:00Z",
+	"open":"2026-11-09T14:30:00Z","close":"2026-11-09T21:00:00Z",
+	"timezone":[{"short":"EST","long":"Eastern Standard Time","gmtoffset":"-18000","dst":"false"}]}]}]}}`
+
+func TestParseStatusGMTOffsetStringSeconds(t *testing.T) {
+	m, err := New("US")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+
+	var raw models.MarketTimeResponse
+	if err := json.Unmarshal([]byte(statusPayload), &raw); err != nil {
+		t.Fatal(err)
+	}
+	status, err := m.parseStatus(&raw)
+	if err != nil || status == nil {
+		t.Fatalf("parseStatus: %v, %v", status, err)
+	}
+	if status.Timezone == nil || status.Timezone.GMTOffset != -18000 {
+		t.Fatalf("GMTOffset = %+v, want -18000 (seconds)", status.Timezone)
+	}
+	if status.Timezone.Short != "EST" {
+		t.Errorf("Short = %q", status.Timezone.Short)
+	}
+	wantOpen := time.Date(2026, 11, 9, 14, 30, 0, 0, time.UTC)
+	wantClose := time.Date(2026, 11, 9, 21, 0, 0, 0, time.UTC)
+	if status.Open == nil || !status.Open.Equal(wantOpen) {
+		t.Errorf("Open = %v, want %v", status.Open, wantOpen)
+	}
+	if status.Close == nil || !status.Close.Equal(wantClose) {
+		t.Errorf("Close = %v, want %v", status.Close, wantClose)
+	}
+	// Seconds, not milliseconds: -18000s is UTC-5.
+	if hours := status.Timezone.GMTOffset / 3600; hours != -5 {
+		t.Errorf("offset hours = %d, want -5", hours)
+	}
 }

@@ -3,7 +3,9 @@ package market
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -429,6 +431,15 @@ func getInt64(m map[string]interface{}, key string) int64 {
 		return int64(v)
 	case int64:
 		return v
+	case string:
+		// Yahoo sends some numeric fields (e.g. gmtoffset) as JSON strings.
+		v = strings.TrimSpace(v)
+		if n, err := strconv.ParseInt(v, 10, 64); err == nil {
+			return n
+		}
+		if f, err := strconv.ParseFloat(v, 64); err == nil && !math.IsNaN(f) && !math.IsInf(f, 0) {
+			return int64(f)
+		}
 	}
 	return 0
 }
