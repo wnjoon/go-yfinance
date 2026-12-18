@@ -304,6 +304,7 @@ Use [ValidPeriods](<#ValidPeriods>) and [ValidIntervals](<#ValidIntervals>) to g
 - [type TimeseriesDataPoint](<#TimeseriesDataPoint>)
 - [type TimeseriesResponse](<#TimeseriesResponse>)
 - [type TimeseriesResult](<#TimeseriesResult>)
+- [type TopAnalyst](<#TopAnalyst>)
 - [type TradingPeriod](<#TradingPeriod>)
 - [type TransactionStats](<#TransactionStats>)
 - [type ValuationMeasureRow](<#ValuationMeasureRow>)
@@ -5225,6 +5226,34 @@ type TimeseriesResult struct {
 
     // Raw data - we'll unmarshal this separately
     RawData []TimeseriesDataPoint `json:"-"`
+}
+```
+
+<a name="TopAnalyst"></a>
+## type TopAnalyst
+
+TopAnalyst is one row of Yahoo's "Top Analysts" table: a firm's current rating on a ticker together with Yahoo's accuracy scores for that firm.
+
+Scores are on a 0\-100 scale. Yahoo omits a score or the price target when it has none, in which case the pointer is nil.
+
+```go
+type TopAnalyst struct {
+    // Firm is the analyst firm name (e.g. "Wedbush").
+    Firm string `json:"firm"`
+    // OverallScore is Yahoo's overall accuracy score for the firm on this
+    // ticker (fin_score). Nil when Yahoo has no score.
+    OverallScore *float64 `json:"overallScore,omitempty"`
+    // DirectionScore is the score for calling the price direction (dir).
+    DirectionScore *float64 `json:"directionScore,omitempty"`
+    // PriceScore is the score for the accuracy of price targets (pt).
+    PriceScore *float64 `json:"priceScore,omitempty"`
+    // Rating is the firm's current rating (e.g. "Outperform").
+    Rating string `json:"rating"`
+    // PriceTarget is the firm's current price target. Nil when none.
+    PriceTarget *float64 `json:"priceTarget,omitempty"`
+    // Date is the announcement date of the current rating (UTC). The zero
+    // time means Yahoo sent no (or an unparsable) date.
+    Date time.Time `json:"date"`
 }
 ```
 
